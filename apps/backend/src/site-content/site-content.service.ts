@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { landingContentSchema, type LandingContent } from "@repo/types";
 import { PrismaService } from "../prisma/prisma.service";
 
@@ -27,10 +23,7 @@ export class SiteContentService {
     const row = await this.prisma.siteContent.findUnique({
       where: { key: KEY },
     });
-    if (!row)
-      throw new NotFoundException(
-        "Conteúdo da landing ainda não existe (rode o seed)",
-      );
+    if (!row) throw new NotFoundException("Conteúdo da landing ainda não existe (rode o seed)");
     return row;
   }
 

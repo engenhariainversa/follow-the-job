@@ -11,9 +11,10 @@ export const LOCALE = "pt-BR";
  * runtime vale; sem ela, o domínio de produção.
  */
 export function siteUrl(env: Record<string, string | undefined> = process.env): string {
-  return (
-    env.LANDING_PUBLIC_URL ?? "https://follow-the-job-landing.soupedrogoiano.dev"
-  ).replace(/\/+$/, "");
+  return (env.LANDING_PUBLIC_URL ?? "https://follow-the-job-landing.soupedrogoiano.dev").replace(
+    /\/+$/,
+    "",
+  );
 }
 
 /** Nome da marca, igual em metadata, JSON-LD e rodapé. */

@@ -23,17 +23,13 @@ export class SiteContentResolver {
 
   @Mutation(() => SiteContentModel)
   @UseGuards(GqlAuthGuard)
-  saveLandingDraft(
-    @Args("content", { type: () => GraphQLJSON }) content: unknown,
-  ) {
+  saveLandingDraft(@Args("content", { type: () => GraphQLJSON }) content: unknown) {
     return this.service.saveDraft(content);
   }
 
   @Mutation(() => SiteContentModel)
   @UseGuards(GqlAuthGuard)
-  publishLanding(
-    @Args("content", { type: () => GraphQLJSON }) content: unknown,
-  ) {
+  publishLanding(@Args("content", { type: () => GraphQLJSON }) content: unknown) {
     return this.service.publish(content);
   }
 }

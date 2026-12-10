@@ -1,12 +1,12 @@
-import type { ReactNode } from 'react';
-import { SidebarInset, SidebarProvider } from '@repo/ui/components/sidebar';
-import { Toaster } from '@repo/ui/components/sonner';
-import type { ThemePreference } from '@repo/ui/lib/theme';
-import { AppSidebar, type ShellUser } from './app-sidebar';
-import { defaultShellLabels, type ShellLabels } from './labels';
-import { flatItems, type ClientNavGroup, type NavGroup } from './nav';
-import { PageBarProvider } from './page-bar';
-import { Topbar, type TopbarLabels } from './topbar';
+import type { ReactNode } from "react";
+import { SidebarInset, SidebarProvider } from "@repo/ui/components/sidebar";
+import { Toaster } from "@repo/ui/components/sonner";
+import type { ThemePreference } from "@repo/ui/lib/theme";
+import { AppSidebar, type ShellUser } from "./app-sidebar";
+import { defaultShellLabels, type ShellLabels } from "./labels";
+import { flatItems, type ClientNavGroup, type NavGroup } from "./nav";
+import { PageBarProvider } from "./page-bar";
+import { Topbar, type TopbarLabels } from "./topbar";
 
 export interface AppShellProps {
   nav: NavGroup[];
@@ -32,7 +32,10 @@ export interface AppShellProps {
 export function AppShell({ nav, sidebarDefaultOpen, labels, children, ...rest }: AppShellProps) {
   const clientNav: ClientNavGroup[] = nav.map((g) => ({
     label: g.label,
-    items: g.items.map(({ icon: Icon, ...item }) => ({ ...item, icon: <Icon aria-hidden="true" /> })),
+    items: g.items.map(({ icon: Icon, ...item }) => ({
+      ...item,
+      icon: <Icon aria-hidden="true" />,
+    })),
   }));
   const plainNav = flatItems(nav)
     .filter((i) => !i.external)
@@ -49,7 +52,7 @@ export function AppShell({ nav, sidebarDefaultOpen, labels, children, ...rest }:
           <Topbar
             nav={plainNav}
             labels={{
-              moreActions: labels?.moreActions ?? 'Mais ações',
+              moreActions: labels?.moreActions ?? "Mais ações",
               openMenu: labels?.openMenu ?? shellLabels.expand,
             }}
           />

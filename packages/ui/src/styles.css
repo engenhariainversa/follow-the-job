@@ -10,7 +10,7 @@
  *   @source '../../../packages/ui/src';   ← caminho relativo ao globals.css; sem ele o Tailwind
  *                                           não vê as classes usadas dentro do pacote
  */
-@import 'tw-animate-css';
+@import "tw-animate-css";
 
 /* `dark:` existe só para código copiado do shadcn funcionar; tela nova usa os tokens. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
@@ -99,12 +99,16 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     @apply font-heading;
   }
   /* Movimento é enfeite: quem pediu menos movimento no sistema não recebe nenhum. */
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;

@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
+import Link from "next/link";
 import {
   Fragment,
   createContext,
@@ -10,15 +10,15 @@ import {
   useMemo,
   useState,
   type ReactNode,
-} from 'react';
-import { createPortal } from 'react-dom';
+} from "react";
+import { createPortal } from "react-dom";
 import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbSeparator,
-} from '@repo/ui/components/breadcrumb';
+} from "@repo/ui/components/breadcrumb";
 
 export type Crumb = { label: string; href?: string };
 
@@ -41,14 +41,18 @@ export function PageBarProvider({ children }: { children: ReactNode }) {
   const [slots, setSlots] = useState<Slots>({ crumbs: null, actions: null });
   const [bars, setBars] = useState(0);
   const setSlot = useCallback(
-    (name: keyof Slots, el: HTMLElement | null) => setSlots((s) => (s[name] === el ? s : { ...s, [name]: el })),
+    (name: keyof Slots, el: HTMLElement | null) =>
+      setSlots((s) => (s[name] === el ? s : { ...s, [name]: el })),
     [],
   );
   const register = useCallback(() => {
     setBars((n) => n + 1);
     return () => setBars((n) => n - 1);
   }, []);
-  const value = useMemo(() => ({ ...slots, setSlot, bars, register }), [slots, setSlot, bars, register]);
+  const value = useMemo(
+    () => ({ ...slots, setSlot, bars, register }),
+    [slots, setSlot, bars, register],
+  );
   return <PageBarContext.Provider value={value}>{children}</PageBarContext.Provider>;
 }
 
@@ -67,7 +71,7 @@ export function PageBarProvider({ children }: { children: ReactNode }) {
  */
 export function PageBar({
   crumbs,
-  breadcrumbLabel = 'Trilha de navegação',
+  breadcrumbLabel = "Trilha de navegação",
   children,
 }: {
   crumbs: Crumb[];

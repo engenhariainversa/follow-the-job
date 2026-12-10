@@ -54,9 +54,7 @@ async function main() {
       console.log(`seed: usuário ${email} criado`);
     }
   } else {
-    console.log(
-      "seed: ADMIN_EMAIL/ADMIN_PASSWORD ausentes, nenhum usuário criado",
-    );
+    console.log("seed: ADMIN_EMAIL/ADMIN_PASSWORD ausentes, nenhum usuário criado");
   }
 
   await prisma.siteContent.upsert({

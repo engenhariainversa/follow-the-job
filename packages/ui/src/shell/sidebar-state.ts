@@ -6,8 +6,8 @@
  *
  * Sem "use client": o layout (servidor) importa daqui.
  */
-export const SIDEBAR_COOKIE = 'sidebar_state';
+export const SIDEBAR_COOKIE = "sidebar_state";
 
 export function sidebarDefaultOpen(value: string | undefined): boolean {
-  return value !== 'false';
+  return value !== "false";
 }

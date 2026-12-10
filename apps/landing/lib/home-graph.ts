@@ -1,11 +1,5 @@
 import type { LandingContent } from "@repo/types";
-import {
-  graph,
-  organizationNode,
-  webPageNode,
-  websiteNode,
-  type JsonLdGraph,
-} from "./jsonld";
+import { graph, organizationNode, webPageNode, websiteNode, type JsonLdGraph } from "./jsonld";
 import { absoluteUrl, LOCALE, PAGES } from "./seo";
 
 /** Título da home: o mesmo no `<title>`, no OG e no WebPage do JSON-LD. */

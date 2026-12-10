@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import { Ellipsis } from 'lucide-react';
-import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button } from '@repo/ui/components/button';
-import { SidebarTrigger } from '@repo/ui/components/sidebar';
-import { cn } from '@repo/ui/lib/utils';
-import { sectionLabel, type NavItem } from './nav';
-import { actionsFit } from './page-bar-fit';
-import { usePageBarSlots } from './page-bar';
+import { Ellipsis } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@repo/ui/components/button";
+import { SidebarTrigger } from "@repo/ui/components/sidebar";
+import { cn } from "@repo/ui/lib/utils";
+import { sectionLabel, type NavItem } from "./nav";
+import { actionsFit } from "./page-bar-fit";
+import { usePageBarSlots } from "./page-bar";
 
 export interface TopbarLabels {
   moreActions: string;
@@ -23,10 +23,10 @@ export interface TopbarLabels {
  */
 export function Topbar({
   nav,
-  labels = { moreActions: 'Mais ações', openMenu: 'Abrir menu' },
+  labels = { moreActions: "Mais ações", openMenu: "Abrir menu" },
 }: {
   /** Só href/label/exact: a topbar deriva a seção quando a página não registrou barra. */
-  nav: readonly Pick<NavItem, 'href' | 'label' | 'exact'>[];
+  nav: readonly Pick<NavItem, "href" | "label" | "exact">[];
   labels?: TopbarLabels;
 }) {
   const pathname = usePathname();
@@ -39,8 +39,8 @@ export function Topbar({
   const [hasActions, setHasActions] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
-  const crumbsRef = useCallback((el: HTMLElement | null) => setSlot?.('crumbs', el), [setSlot]);
-  const actionsRef = useCallback((el: HTMLElement | null) => setSlot?.('actions', el), [setSlot]);
+  const crumbsRef = useCallback((el: HTMLElement | null) => setSlot?.("crumbs", el), [setSlot]);
+  const actionsRef = useCallback((el: HTMLElement | null) => setSlot?.("actions", el), [setSlot]);
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -49,12 +49,18 @@ export function Topbar({
     const bar = barRef.current;
     if (!bar || !actions) return;
     const measure = () => {
-      const items = Array.from(actions.querySelectorAll<HTMLElement>('[data-bar-group] > *'));
+      const items = Array.from(actions.querySelectorAll<HTMLElement>("[data-bar-group] > *"));
       const style = getComputedStyle(bar);
       const fixed = fixedRef.current?.offsetWidth ?? 0;
-      const available = bar.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - fixed;
+      const available =
+        bar.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - fixed;
       setHasActions(items.length > 0);
-      setCollapsed(!actionsFit(items.map((el) => el.offsetWidth), available));
+      setCollapsed(
+        !actionsFit(
+          items.map((el) => el.offsetWidth),
+          available,
+        ),
+      );
     };
     measure();
     const resize = new ResizeObserver(measure);
@@ -75,10 +81,10 @@ export function Topbar({
   useEffect(() => {
     if (!open || !actions) return;
     const onPick = (e: MouseEvent) => {
-      if ((e.target as Element).closest('button, a')) setOpen(false);
+      if ((e.target as Element).closest("button, a")) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== "Escape") return;
       setOpen(false);
       moreRef.current?.focus();
     };
@@ -86,13 +92,13 @@ export function Topbar({
       const target = e.target as Node;
       if (!actions.contains(target) && !moreRef.current?.contains(target)) setOpen(false);
     };
-    actions.addEventListener('click', onPick);
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onOutside);
+    actions.addEventListener("click", onPick);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onOutside);
     return () => {
-      actions.removeEventListener('click', onPick);
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('pointerdown', onOutside);
+      actions.removeEventListener("click", onPick);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onOutside);
     };
   }, [open, actions]);
 
@@ -106,8 +112,13 @@ export function Topbar({
       <div ref={fixedRef} className="flex shrink-0 items-center lg:hidden">
         <SidebarTrigger aria-label={labels.openMenu} className="-ml-1" />
       </div>
-      <div ref={crumbsRef} className={cn('flex min-w-0 items-center gap-2', !fallback && 'flex-1')} />
-      {fallback && <span className="min-w-0 flex-1 truncate text-base font-semibold">{fallback}</span>}
+      <div
+        ref={crumbsRef}
+        className={cn("flex min-w-0 items-center gap-2", !fallback && "flex-1")}
+      />
+      {fallback && (
+        <span className="min-w-0 flex-1 truncate text-base font-semibold">{fallback}</span>
+      )}
       <div className="relative flex shrink-0 items-center gap-2">
         {collapsed && hasActions && (
           <Button
@@ -127,10 +138,10 @@ export function Topbar({
           id="page-actions"
           ref={actionsRef}
           className={cn(
-            'flex items-center gap-2',
-            collapsed && 'absolute top-full right-0 z-30 mt-2 flex-col items-end gap-2',
-            collapsed && open && 'rounded-lg border bg-popover p-2',
-            collapsed && !open && 'invisible',
+            "flex items-center gap-2",
+            collapsed && "absolute top-full right-0 z-30 mt-2 flex-col items-end gap-2",
+            collapsed && open && "rounded-lg border bg-popover p-2",
+            collapsed && !open && "invisible",
           )}
         />
       </div>

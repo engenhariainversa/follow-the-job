@@ -37,6 +37,8 @@ jobs:
       - run: pnpm --filter @repo/database build && pnpm --filter @repo/types build
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm lint
+      - run: pnpm format:check
       - run: pnpm --filter backend build
       - run: pnpm --filter app build && pnpm --filter cms build && pnpm --filter landing build
 

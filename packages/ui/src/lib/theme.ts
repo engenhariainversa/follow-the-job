@@ -7,19 +7,21 @@
  * A gravação é a server action `setThemeAction` do app (app/theme-actions.ts).
  */
 /** Um cookie por host (app e CMS ficam em subdomínios diferentes, cookies host-only). */
-export const THEME_COOKIE = 'ftj_theme';
-export const THEMES = ['system', 'light', 'dark'] as const;
+export const THEME_COOKIE = "ftj_theme";
+export const THEMES = ["system", "light", "dark"] as const;
 export type ThemePreference = (typeof THEMES)[number];
 
 export const THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 export function parseTheme(value: string | null | undefined): ThemePreference {
-  return (THEMES as readonly string[]).includes(value ?? '') ? (value as ThemePreference) : 'system';
+  return (THEMES as readonly string[]).includes(value ?? "")
+    ? (value as ThemePreference)
+    : "system";
 }
 
 /** Valor do atributo `data-theme` no <html>: nada para "system". */
-export function themeAttribute(theme: ThemePreference): 'light' | 'dark' | undefined {
-  return theme === 'system' ? undefined : theme;
+export function themeAttribute(theme: ThemePreference): "light" | "dark" | undefined {
+  return theme === "system" ? undefined : theme;
 }
 
 /** Aplica na hora, antes da server action responder: a troca é instantânea mesmo com rede lenta. */

@@ -11,9 +11,4 @@ registerEnumType(ContactOrigin, { name: "ContactOrigin" });
 registerEnumType(ApplicationChannel, { name: "ApplicationChannel" });
 registerEnumType(FollowUpDirection, { name: "FollowUpDirection" });
 
-export {
-  ApplicationChannel,
-  ApplicationStatus,
-  ContactOrigin,
-  FollowUpDirection,
-};
+export { ApplicationChannel, ApplicationStatus, ContactOrigin, FollowUpDirection };

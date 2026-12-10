@@ -30,26 +30,14 @@ interface Props {
   cmsUrl?: string;
 }
 
-export function ApplicationForm({
-  application: a,
-  resumes,
-  today,
-  cmsUrl,
-}: Props) {
-  const [state, onSubmit, pending] = useFormAction<FormState>(
-    saveApplication,
-    {},
-  );
+export function ApplicationForm({ application: a, resumes, today, cmsUrl }: Props) {
+  const [state, onSubmit, pending] = useFormAction<FormState>(saveApplication, {});
   return (
     <>
       {/* O submit mora na topbar (sticky) e aponta para o form por `form=`. */}
       <PageActions>
         <Button type="submit" form={FORM_ID} disabled={pending}>
-          {pending
-            ? "Salvando…"
-            : a
-              ? "Salvar alterações"
-              : "Registrar candidatura"}
+          {pending ? "Salvando…" : a ? "Salvar alterações" : "Registrar candidatura"}
         </Button>
       </PageActions>
       <form id={FORM_ID} onSubmit={onSubmit} className="space-y-6">
@@ -57,12 +45,7 @@ export function ApplicationForm({
         {state.error && <Notice tone="danger">{state.error}</Notice>}
 
         <Section legend="Vaga">
-          <Field
-            label="Empresa *"
-            name="company"
-            defaultValue={a?.company}
-            required
-          />
+          <Field label="Empresa *" name="company" defaultValue={a?.company} required />
           <Field label="Vaga *" name="role" defaultValue={a?.role} required />
           <Field
             label="Link da vaga"
@@ -77,11 +60,7 @@ export function ApplicationForm({
             defaultValue={a?.location}
             placeholder="Remoto, São Paulo híbrido…"
           />
-          <Field
-            label="Faixa salarial"
-            name="salary"
-            defaultValue={a?.salary}
-          />
+          <Field label="Faixa salarial" name="salary" defaultValue={a?.salary} />
           <Field
             label="Data da candidatura *"
             name="appliedAt"
@@ -129,10 +108,7 @@ export function ApplicationForm({
               }))}
             />
             {cmsUrl && (
-              <a
-                className="text-xs text-primary-ink hover:underline"
-                href={`${cmsUrl}/curriculos`}
-              >
+              <a className="text-xs text-primary-ink hover:underline" href={`${cmsUrl}/curriculos`}>
                 Cadastrar currículos no CMS
               </a>
             )}
@@ -156,11 +132,7 @@ export function ApplicationForm({
         </Section>
 
         <Section legend="Contato e resposta">
-          <Field
-            label="Nome do contato"
-            name="contactName"
-            defaultValue={a?.contactName}
-          />
+          <Field label="Nome do contato" name="contactName" defaultValue={a?.contactName} />
           <Field
             label="E-mail do contato"
             name="contactEmail"
@@ -194,13 +166,7 @@ export function ApplicationForm({
   );
 }
 
-function Section({
-  legend,
-  children,
-}: {
-  legend: string;
-  children: ReactNode;
-}) {
+function Section({ legend, children }: { legend: string; children: ReactNode }) {
   return (
     <fieldset className="grid grid-cols-1 gap-4 rounded-lg border bg-card p-5 md:grid-cols-2">
       <legend className="px-1 font-heading font-semibold">{legend}</legend>

@@ -21,10 +21,7 @@ export default async function DevComponentsPage({
 }) {
   if (process.env.NODE_ENV === "production") notFound();
   const { theme, role } = await searchParams;
-  const themes =
-    theme === "light" || theme === "dark"
-      ? [theme]
-      : (["light", "dark"] as const);
+  const themes = theme === "light" || theme === "dark" ? [theme] : (["light", "dark"] as const);
   // Usuário único: um papel só. A moldura usa o nav real do painel.
   const framed = role === "painel";
 

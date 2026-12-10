@@ -18,8 +18,7 @@ export class AuthResolver {
   ): Promise<AuthPayload> {
     // Os apps Next repassam o IP do visitante em x-client-ip (a chamada deles sai da rede interna).
     const forwarded = req.headers["x-client-ip"];
-    const ip =
-      (typeof forwarded === "string" && forwarded) || req.ip || "unknown";
+    const ip = (typeof forwarded === "string" && forwarded) || req.ip || "unknown";
     return this.auth.login(email, password, ip);
   }
 

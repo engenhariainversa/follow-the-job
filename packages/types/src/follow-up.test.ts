@@ -7,10 +7,7 @@ const daysAgo = (n: number) => new Date(now.getTime() - n * 86_400_000);
 
 test("aberta e parada há 7 dias pede follow-up", () => {
   assert.equal(
-    needsFollowUp(
-      { status: "APPLIED", appliedAt: daysAgo(7), followUpDates: [] },
-      now,
-    ),
+    needsFollowUp({ status: "APPLIED", appliedAt: daysAgo(7), followUpDates: [] }, now),
     true,
   );
 });
@@ -31,20 +28,14 @@ test("follow-up recente zera o relógio", () => {
 
 test("candidatura encerrada nunca pede follow-up", () => {
   assert.equal(
-    needsFollowUp(
-      { status: "REJECTED", appliedAt: daysAgo(30), followUpDates: [] },
-      now,
-    ),
+    needsFollowUp({ status: "REJECTED", appliedAt: daysAgo(30), followUpDates: [] }, now),
     false,
   );
 });
 
 test("conta dias desde o último contato", () => {
   assert.equal(
-    daysSinceLastContact(
-      { appliedAt: daysAgo(10), followUpDates: [daysAgo(3), daysAgo(5)] },
-      now,
-    ),
+    daysSinceLastContact({ appliedAt: daysAgo(10), followUpDates: [daysAgo(3), daysAgo(5)] }, now),
     3,
   );
 });

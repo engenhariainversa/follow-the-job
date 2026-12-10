@@ -18,11 +18,11 @@ describe("validateLanding", () => {
     expect(validateLanding(valid).hero.title).toBe("T");
   });
   it("recusa com o caminho do campo", () => {
-    expect(() =>
-      validateLanding({ ...valid, hero: { ...valid.hero, ctaUrl: "nada" } }),
-    ).toThrow(BadRequestException);
-    expect(() =>
-      validateLanding({ ...valid, hero: { ...valid.hero, ctaUrl: "nada" } }),
-    ).toThrow(/hero.ctaUrl/);
+    expect(() => validateLanding({ ...valid, hero: { ...valid.hero, ctaUrl: "nada" } })).toThrow(
+      BadRequestException,
+    );
+    expect(() => validateLanding({ ...valid, hero: { ...valid.hero, ctaUrl: "nada" } })).toThrow(
+      /hero.ctaUrl/,
+    );
   });
 });

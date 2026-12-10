@@ -1,17 +1,4 @@
-const MONTHS = [
-  "jan",
-  "fev",
-  "mar",
-  "abr",
-  "mai",
-  "jun",
-  "jul",
-  "ago",
-  "set",
-  "out",
-  "nov",
-  "dez",
-];
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
 /** "2026-12-09" -> "09 dez 2026" (sem fuso: a data é de calendário). */
 export function fmtDate(iso: string | null | undefined): string {

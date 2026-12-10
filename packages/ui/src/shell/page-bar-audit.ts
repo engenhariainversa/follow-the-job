@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
 
 /**
  * Checagem estática do padrão de painel. Dentro do shell, o título de uma página é o último
@@ -14,9 +14,9 @@ import { join, relative } from 'node:path';
  */
 export function auditPageBars({
   appDir,
-  shellRoutes = 'app/(shell)',
+  shellRoutes = "app/(shell)",
   allowH1 = {},
-  componentsAlias = '@/components/',
+  componentsAlias = "@/components/",
 }: {
   appDir: string;
   shellRoutes?: string;
@@ -28,9 +28,9 @@ export function auditPageBars({
   const withoutBar = pages
     .filter((page) => !declaresBar(appDir, componentsAlias, page, new Set()))
     .map((f) => relative(appDir, f));
-  const looseH1 = [...routeFiles, ...walk(join(appDir, 'components'))]
+  const looseH1 = [...routeFiles, ...walk(join(appDir, "components"))]
     .filter((f) => /\.tsx$/.test(f) && !/\.test\.tsx$/.test(f))
-    .filter((f) => /<h1[\s>]/.test(readFileSync(f, 'utf8')))
+    .filter((f) => /<h1[\s>]/.test(readFileSync(f, "utf8")))
     .map((f) => relative(appDir, f))
     .filter((f) => !(f in allowH1));
   return { pages: pages.map((f) => relative(appDir, f)), withoutBar, looseH1 };
@@ -40,11 +40,13 @@ export function auditPageBars({
 function declaresBar(appDir: string, alias: string, file: string, seen: Set<string>): boolean {
   if (seen.has(file)) return false;
   seen.add(file);
-  const src = readFileSync(file, 'utf8');
+  const src = readFileSync(file, "utf8");
   if (/<PageBar[\s>]/.test(src)) return true;
-  const escaped = alias.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
-  for (const [, path] of src.matchAll(new RegExp(`from\\s+["']${escaped}([^"']+)["']`, 'g'))) {
-    const target = ['.tsx', '/index.tsx'].map((ext) => join(appDir, 'components', `${path}${ext}`)).find(existsSync);
+  const escaped = alias.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+  for (const [, path] of src.matchAll(new RegExp(`from\\s+["']${escaped}([^"']+)["']`, "g"))) {
+    const target = [".tsx", "/index.tsx"]
+      .map((ext) => join(appDir, "components", `${path}${ext}`))
+      .find(existsSync);
     if (target && declaresBar(appDir, alias, target, seen)) return true;
   }
   return false;

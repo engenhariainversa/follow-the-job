@@ -1,4 +1,4 @@
-import { colors, fonts, radii, toKebab, type Scheme } from './tokens';
+import { colors, fonts, radii, toKebab, type Scheme } from "./tokens";
 
 /**
  * Monta o `theme.css` (Tailwind v4) a partir de `tokens.ts`. O arquivo gerado é versionado e o
@@ -14,12 +14,16 @@ import { colors, fonts, radii, toKebab, type Scheme } from './tokens';
  */
 export function renderThemeCss(): string {
   const names = Object.keys(colors.light).map(toKebab);
-  const block = (scheme: Scheme, indent = '  ') =>
+  const block = (scheme: Scheme, indent = "  ") =>
     [`${indent}color-scheme: ${scheme};`]
-      .concat(Object.entries(colors[scheme]).map(([k, v]) => `${indent}--app-${toKebab(k)}: ${v.toLowerCase()};`))
-      .join('\n');
+      .concat(
+        Object.entries(colors[scheme]).map(
+          ([k, v]) => `${indent}--app-${toKebab(k)}: ${v.toLowerCase()};`,
+        ),
+      )
+      .join("\n");
   const family = (f: (typeof fonts)[keyof typeof fonts]) =>
-    [f.cssVar ? `var(${f.cssVar})` : f.family, ...f.fallback].join(', ');
+    [f.cssVar ? `var(${f.cssVar})` : f.family, ...f.fallback].join(", ");
 
   return `/* GERADO por src/render-css.ts a partir de src/tokens.ts. Não edite: rode \`pnpm --filter @repo/brand gen:css\`. */
 
@@ -29,27 +33,27 @@ export function renderThemeCss(): string {
   --font-mono: ${family(fonts.mono)};
 ${Object.entries(radii)
   .map(([k, v]) => `  --radius-${k}: ${v}px;`)
-  .join('\n')}
+  .join("\n")}
 }
 
 :root,
 [data-theme='light'] {
-${block('light')}
+${block("light")}
 }
 
 [data-theme='dark'] {
-${block('dark')}
+${block("dark")}
 }
 
 /* "Sistema": o layout não põe data-theme e o sistema operacional decide. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-${block('dark', '    ')}
+${block("dark", "    ")}
   }
 }
 
 @theme inline {
-${names.map((n) => `  --color-${n}: var(--app-${n});`).join('\n')}
+${names.map((n) => `  --color-${n}: var(--app-${n});`).join("\n")}
 }
 `;
 }

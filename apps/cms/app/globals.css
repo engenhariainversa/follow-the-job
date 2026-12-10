@@ -1,6 +1,6 @@
-@import 'tailwindcss';
-@import '@repo/brand/theme.css';
-@import '@repo/ui/styles.css';
+@import "tailwindcss";
+@import "@repo/brand/theme.css";
+@import "@repo/ui/styles.css";
 
 /* O Tailwind só gera classe que ele enxerga. Aponte para o código do pacote (relativo a este arquivo). */
 @source '../../../packages/ui/src';

@@ -18,8 +18,7 @@ export function useFormAction<S extends { error?: string }>(
     e.preventDefault();
     const form = e.currentTarget;
     const fd = new FormData(form);
-    const submitter = (e.nativeEvent as SubmitEvent)
-      .submitter as HTMLButtonElement | null;
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     if (submitter?.name) fd.set(submitter.name, submitter.value);
     startTransition(async () => {
       const next = await action(state, fd);

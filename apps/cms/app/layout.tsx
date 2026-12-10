@@ -14,18 +14,10 @@ export const metadata: Metadata = {
 };
 
 /** Tema pelo cookie lido no servidor: o HTML já sai com `data-theme` certo, sem flash. */
-export default async function RootLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html
-      lang="pt-BR"
-      data-theme={themeAttribute(theme)}
-      className={fontClassName}
-    >
+    <html lang="pt-BR" data-theme={themeAttribute(theme)} className={fontClassName}>
       <body>{children}</body>
     </html>
   );
