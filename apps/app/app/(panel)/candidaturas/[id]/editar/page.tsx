@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageBar } from "@repo/ui/shell";
 import { authedGql } from "@/lib/session";
 import {
   Q_APPLICATION,
@@ -27,16 +28,25 @@ export default async function EditApplicationPage({
       ? [application.resume, ...resumes]
       : resumes;
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">
-        Editar: {application.company} — {application.role}
-      </h1>
+    <>
+      <PageBar
+        crumbs={[
+          { label: "Candidaturas", href: "/candidaturas" },
+          {
+            label: application.company,
+            href: `/candidaturas/${application.id}`,
+          },
+          {
+            label: `Editar: ${application.company} — ${application.role}`,
+          },
+        ]}
+      />
       <ApplicationForm
         application={application}
         resumes={options}
         today={todayIso()}
         cmsUrl={process.env.CMS_PUBLIC_URL}
       />
-    </div>
+    </>
   );
 }

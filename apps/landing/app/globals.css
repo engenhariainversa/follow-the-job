@@ -1,12 +1,8 @@
 @import 'tailwindcss';
+@import '@repo/brand/theme.css';
+@import '@repo/ui/styles.css';
 
-@theme {
-  --color-brand-500: #2563eb;
-  --color-brand-600: #1d4ed8;
-  --color-brand-700: #1e40af;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-}
+/* O Tailwind só gera classe que ele enxerga. Aponte para o código do pacote (relativo a este arquivo). */
+@source '../../../packages/ui/src';
 
-body {
-  @apply bg-white text-slate-900 antialiased;
-}
+/* Nada de cor aqui: cor nasce em packages/brand (docs/brand.md). */

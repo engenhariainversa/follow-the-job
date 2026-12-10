@@ -1,63 +1,57 @@
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import { getToken } from "@/lib/session";
+import { cookies } from "next/headers";
+import { redirect, unstable_rethrow } from "next/navigation";
+import type { ReactNode } from "react";
+import { Logo } from "@repo/ui/components/logo";
+import { parseTheme, THEME_COOKIE } from "@repo/ui/lib/theme";
+import { AppShell, type ShellUser } from "@repo/ui/shell";
+import {
+  SIDEBAR_COOKIE,
+  sidebarDefaultOpen,
+} from "@repo/ui/shell/sidebar-state";
+import { authedGql, getToken } from "@/lib/session";
+import { Q_ME } from "@/lib/queries";
 import { logout } from "../actions";
+import { setThemeAction } from "../theme-actions";
+import { adminNav } from "./nav";
 
 export const dynamic = "force-dynamic";
 
+async function currentUser(): Promise<ShellUser> {
+  try {
+    const { me } = await authedGql<{
+      me: { email: string; name: string | null } | null;
+    }>(Q_ME);
+    if (me) return { name: me.name, email: me.email };
+  } catch (e) {
+    unstable_rethrow(e); // redirect para o login continua valendo
+  }
+  return { name: null, email: "Conta" };
+}
+
+/** Mesmo shell do painel (packages/ui), com o nav do CMS. Cookies de sidebar e tema lidos aqui. */
 export default async function AdminLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   if (!(await getToken())) redirect("/login");
+  const [jar, user] = await Promise.all([cookies(), currentUser()]);
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-slate-200 bg-white">
-        <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <span className="font-semibold text-brand-700">
-            Follow the Job · CMS
-          </span>
-          <Link
-            href="/"
-            className="text-sm text-slate-600 hover:text-slate-900"
-          >
-            Landing
-          </Link>
-          <Link
-            href="/curriculos"
-            className="text-sm text-slate-600 hover:text-slate-900"
-          >
-            Currículos
-          </Link>
-          <div className="ml-auto flex items-center gap-4 text-sm">
-            {process.env.APP_PUBLIC_URL && (
-              <a
-                className="text-slate-600 hover:text-slate-900"
-                href={process.env.APP_PUBLIC_URL}
-              >
-                Ir ao painel
-              </a>
-            )}
-            {process.env.LANDING_PUBLIC_URL && (
-              <a
-                className="text-slate-600 hover:text-slate-900"
-                href={process.env.LANDING_PUBLIC_URL}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Ver landing
-              </a>
-            )}
-            <form action={logout}>
-              <button className="text-slate-500 hover:text-slate-900">
-                Sair
-              </button>
-            </form>
-          </div>
-        </nav>
-      </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
-    </div>
+    <AppShell
+      nav={adminNav({
+        appUrl: process.env.APP_PUBLIC_URL,
+        landingUrl: process.env.LANDING_PUBLIC_URL,
+      })}
+      homeHref="/"
+      appName="Follow the Job · CMS"
+      logo={<Logo />}
+      user={user}
+      sidebarDefaultOpen={sidebarDefaultOpen(jar.get(SIDEBAR_COOKIE)?.value)}
+      theme={parseTheme(jar.get(THEME_COOKIE)?.value)}
+      onThemeChange={setThemeAction}
+      logout={logout}
+    >
+      {children}
+    </AppShell>
   );
 }

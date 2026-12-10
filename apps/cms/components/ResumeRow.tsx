@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { Archive, Pencil, Trash2 } from "lucide-react";
+import { Button } from "@repo/ui/components/button";
+import { ConfirmButton } from "@repo/ui/components/confirm-button";
+import { cn } from "@repo/ui/lib/utils";
 import { deleteResume } from "@/app/actions";
 import type { Resume } from "@/lib/queries";
 import { ResumeForm } from "./ResumeForm";
-import { ConfirmButton } from "./ConfirmButton";
 
 export function ResumeRow({ resume: r }: { resume: Resume }) {
   const [editing, setEditing] = useState(false);
@@ -12,43 +15,56 @@ export function ResumeRow({ resume: r }: { resume: Resume }) {
     return (
       <li className="py-3">
         <ResumeForm resume={r} onDone={() => setEditing(false)} />
-        <button
-          className="mt-2 text-sm text-slate-500 hover:text-slate-900"
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="mt-2 text-muted-foreground"
           onClick={() => setEditing(false)}
         >
           Cancelar
-        </button>
+        </Button>
       </li>
     );
   }
   return (
     <li
-      className={`flex flex-wrap items-start gap-3 py-3 ${r.archived ? "opacity-60" : ""}`}
+      className={cn(
+        "flex flex-wrap items-start gap-3 py-3",
+        r.archived && "text-muted-foreground",
+      )}
     >
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         <div className="font-medium">
           {r.title}
           {r.version && (
-            <span className="ml-2 text-sm text-slate-500">{r.version}</span>
+            <span className="ml-2 text-sm text-muted-foreground">
+              {r.version}
+            </span>
           )}
           {r.language && (
-            <span className="ml-2 rounded bg-slate-100 px-1.5 text-xs text-slate-600">
+            <span className="ml-2 rounded-sm bg-muted px-1.5 text-xs text-muted-foreground">
               {r.language}
             </span>
           )}
           {r.archived && (
-            <span className="ml-2 text-xs text-slate-500">arquivado</span>
+            <span className="ml-2 inline-flex items-center gap-1 text-xs text-muted-foreground">
+              <Archive aria-hidden="true" className="size-3" />
+              arquivado
+            </span>
           )}
         </div>
-        {r.notes && <div className="text-sm text-slate-600">{r.notes}</div>}
-        <div className="text-xs text-slate-500">
+        {r.notes && (
+          <div className="text-sm text-muted-foreground">{r.notes}</div>
+        )}
+        <div className="text-xs text-muted-foreground">
           Usado em {r.usageCount ?? 0} candidatura(s)
           {r.url && (
             <>
               {" "}
               ·{" "}
               <a
-                className="text-brand-600 hover:underline"
+                className="text-primary-ink hover:underline"
                 href={r.url}
                 target="_blank"
                 rel="noreferrer"
@@ -59,16 +75,16 @@ export function ResumeRow({ resume: r }: { resume: Resume }) {
           )}
         </div>
       </div>
-      <button className="btn-secondary" onClick={() => setEditing(true)}>
-        Editar
-      </button>
+      <Button type="button" variant="outline" onClick={() => setEditing(true)}>
+        <Pencil aria-hidden="true" /> Editar
+      </Button>
       <form action={deleteResume}>
         <input type="hidden" name="id" value={r.id} />
         <ConfirmButton
-          className="btn-danger"
-          message="Excluir este currículo? As candidaturas que o usaram ficam sem currículo. Arquivar mantém o histórico."
+          title="Excluir este currículo?"
+          description="As candidaturas que o usaram ficam sem currículo. Arquivar mantém o histórico."
         >
-          Excluir
+          <Trash2 aria-hidden="true" /> Excluir
         </ConfirmButton>
       </form>
     </li>

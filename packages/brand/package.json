@@ -1,0 +1,23 @@
+{
+  "name": "@repo/brand",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/theme.css"
+  },
+  "scripts": {
+    "gen:css": "tsx scripts/gen-css.ts",
+    "contrast": "tsx scripts/contrast.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@repo/tsconfig": "workspace:*",
+    "@types/node": "^20.12.7",
+    "tsx": "^4.20.0",
+    "typescript": "^5.4.5",
+    "vitest": "^3.2.0"
+  }
+}

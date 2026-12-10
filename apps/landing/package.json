@@ -6,11 +6,14 @@
     "dev": "next dev --port 4113",
     "build": "next build",
     "start": "next start --port 4113",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@repo/api-client": "workspace:*",
+    "@repo/brand": "workspace:*",
     "@repo/types": "workspace:*",
+    "@repo/ui": "workspace:*",
     "next": "15.5.27",
     "react": "19.2.3",
     "react-dom": "19.2.3",
@@ -23,6 +26,7 @@
     "@types/react": "~19.2.2",
     "@types/react-dom": "~19.2.2",
     "tailwindcss": "^4.1.0",
-    "typescript": "^5.4.5"
+    "typescript": "^5.4.5",
+    "vitest": "^3.2.0"
   }
 }

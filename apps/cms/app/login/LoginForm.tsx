@@ -1,6 +1,10 @@
 "use client";
 
 import { useFormAction } from "@/lib/use-form-action";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import { Notice } from "@repo/ui/components/notice";
 
 import { login, type FormState } from "../actions";
 
@@ -9,21 +13,15 @@ export function LoginForm({ expired }: { expired: boolean }) {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       {expired && !state.error && (
-        <p className="rounded bg-amber-50 p-2 text-sm text-amber-800">
+        <Notice tone="warning" role={null}>
           Sua sessão expirou. Entre de novo.
-        </p>
+        </Notice>
       )}
-      {state.error && (
-        <p className="rounded bg-red-50 p-2 text-sm text-red-700" role="alert">
-          {state.error}
-        </p>
-      )}
-      <div>
-        <label className="label" htmlFor="email">
-          E-mail
-        </label>
-        <input
-          className="input"
+      {state.error && <Notice tone="danger">{state.error}</Notice>}
+      <div className="grid gap-1.5">
+        <Label htmlFor="email">E-mail</Label>
+        <Input
+          className="bg-card"
           id="email"
           name="email"
           type="email"
@@ -31,12 +29,10 @@ export function LoginForm({ expired }: { expired: boolean }) {
           required
         />
       </div>
-      <div>
-        <label className="label" htmlFor="password">
-          Senha
-        </label>
-        <input
-          className="input"
+      <div className="grid gap-1.5">
+        <Label htmlFor="password">Senha</Label>
+        <Input
+          className="bg-card"
           id="password"
           name="password"
           type="password"
@@ -44,9 +40,9 @@ export function LoginForm({ expired }: { expired: boolean }) {
           required
         />
       </div>
-      <button className="btn w-full" disabled={pending}>
+      <Button type="submit" className="w-full" disabled={pending}>
         {pending ? "Entrando…" : "Entrar"}
-      </button>
+      </Button>
     </form>
   );
 }

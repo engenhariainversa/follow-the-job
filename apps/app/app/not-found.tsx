@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-3 p-4">
       <h1 className="text-xl font-semibold">Não encontrado</h1>
-      <Link className="text-brand-600 hover:underline" href="/">
+      <Link className="text-primary-ink hover:underline" href="/">
         Voltar ao painel
       </Link>
     </main>

@@ -1,8 +1,10 @@
 import "server-only";
+import { cache } from "react";
 import { gql } from "@repo/api-client";
 import { landingContentSchema, type LandingContent } from "@repo/types";
+import { withLastGood } from "@/lib/last-good";
 
-/** Usado se a API estiver fora do ar ou o conteúdo publicado for inválido: a landing nunca quebra. */
+/** Usado se a API nunca respondeu neste processo (ou nunca publicou): a landing nunca quebra. */
 export const FALLBACK: LandingContent = {
   hero: {
     eyebrow: "Follow the Job",
@@ -18,15 +20,24 @@ export const FALLBACK: LandingContent = {
   footer: { text: "Follow the Job" },
 };
 
-export async function getLandingContent(): Promise<LandingContent> {
-  try {
-    const data = await gql<{ publishedLandingContent: unknown }>(
-      "{ publishedLandingContent }",
-    );
-    const parsed = landingContentSchema.safeParse(data.publishedLandingContent);
-    return parsed.success ? parsed.data : FALLBACK;
-  } catch (e) {
-    console.error("landing: conteúdo indisponível, usando o padrão", e);
-    return FALLBACK;
-  }
-}
+/**
+ * Conteúdo publicado pelo CMS. API fora do ar ou conteúdo inválido: a última resposta boa deste
+ * processo; sem ela, o `FALLBACK`. O erro nunca sobe no render (a página não vira 500).
+ * `cache()`: a página e o `generateMetadata` fazem uma chamada só por requisição.
+ */
+export const getLandingContent = cache(
+  (): Promise<LandingContent> =>
+    withLastGood(
+      "landing:published",
+      async () => {
+        const data = await gql<{ publishedLandingContent: unknown }>(
+          "{ publishedLandingContent }",
+        );
+        // Nada publicado ainda (null) é resposta válida: mostra o padrão.
+        if (data.publishedLandingContent == null) return FALLBACK;
+        // Inválido lança: não vira "última resposta boa".
+        return landingContentSchema.parse(data.publishedLandingContent);
+      },
+      FALLBACK,
+    ),
+);
