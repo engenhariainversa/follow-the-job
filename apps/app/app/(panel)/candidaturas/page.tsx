@@ -8,10 +8,26 @@ import {
   ORIGIN_LABELS,
   STATUS_LABELS,
 } from "@repo/types";
+import { Button } from "@repo/ui/components/button";
+import { Checkbox } from "@repo/ui/components/checkbox";
+import { FormSelect } from "@repo/ui/components/form-select";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import { Panel } from "@repo/ui/components/panel";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@repo/ui/components/table";
+import { PageBar } from "@repo/ui/shell";
 import { authedGql } from "@/lib/session";
 import { Q_APPLICATIONS, type Application } from "@/lib/queries";
 import { fmtDate } from "@/lib/format";
 import { StatusBadge } from "@/components/StatusBadge";
+import { NewApplicationButton } from "@/components/NewApplicationButton";
 
 export const metadata: Metadata = { title: "Candidaturas" };
 
@@ -42,134 +58,137 @@ export default async function ApplicationsPage({
   );
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Candidaturas</h1>
-      <form className="card grid gap-3 md:grid-cols-6" method="get">
-        <input
-          className="input md:col-span-2"
-          name="q"
-          placeholder="Empresa, vaga ou contato"
-          defaultValue={sp.q}
-        />
-        <select
-          className="input"
-          name="status"
-          defaultValue={sp.status ?? ""}
-          aria-label="Status"
+    <>
+      <PageBar crumbs={[{ label: "Candidaturas" }]}>
+        <NewApplicationButton />
+      </PageBar>
+      <div className="space-y-4">
+        {/* `key`: depois de filtrar, os campos voltam com o que está na URL. */}
+        <form
+          key={JSON.stringify(sp)}
+          className="grid grid-cols-1 gap-3 rounded-lg border bg-card p-4 md:grid-cols-6"
+          method="get"
         >
-          <option value="">Todos os status</option>
-          {APPLICATION_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {STATUS_LABELS[s]}
-            </option>
-          ))}
-        </select>
-        <select
-          className="input"
-          name="origin"
-          defaultValue={sp.origin ?? ""}
-          aria-label="Origem"
-        >
-          <option value="">Todas as origens</option>
-          {CONTACT_ORIGINS.map((s) => (
-            <option key={s} value={s}>
-              {ORIGIN_LABELS[s]}
-            </option>
-          ))}
-        </select>
-        <select
-          className="input"
-          name="channel"
-          defaultValue={sp.channel ?? ""}
-          aria-label="Canal"
-        >
-          <option value="">Todos os canais</option>
-          {APPLICATION_CHANNELS.map((s) => (
-            <option key={s} value={s}>
-              {CHANNEL_LABELS[s]}
-            </option>
-          ))}
-        </select>
-        <div className="flex items-center gap-2">
-          <label className="flex items-center gap-1 text-sm">
-            <input
-              type="checkbox"
+          <Input
+            className="bg-card md:col-span-2"
+            name="q"
+            placeholder="Empresa, vaga ou contato"
+            aria-label="Buscar"
+            defaultValue={sp.q}
+          />
+          <FormSelect
+            name="status"
+            aria-label="Status"
+            defaultValue={sp.status ?? ""}
+            emptyLabel="Todos os status"
+            options={APPLICATION_STATUSES.map((s) => ({
+              value: s,
+              label: STATUS_LABELS[s],
+            }))}
+          />
+          <FormSelect
+            name="origin"
+            aria-label="Origem"
+            defaultValue={sp.origin ?? ""}
+            emptyLabel="Todas as origens"
+            options={CONTACT_ORIGINS.map((s) => ({
+              value: s,
+              label: ORIGIN_LABELS[s],
+            }))}
+          />
+          <FormSelect
+            name="channel"
+            aria-label="Canal"
+            defaultValue={sp.channel ?? ""}
+            emptyLabel="Todos os canais"
+            options={APPLICATION_CHANNELS.map((s) => ({
+              value: s,
+              label: CHANNEL_LABELS[s],
+            }))}
+          />
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="followup"
               name="followup"
               value="1"
               defaultChecked={sp.followup === "1"}
-            />{" "}
-            Follow-up
-          </label>
-          <button className="btn-secondary ml-auto">Filtrar</button>
-        </div>
-      </form>
+            />
+            <Label htmlFor="followup">Follow-up</Label>
+            <Button type="submit" variant="outline" className="ml-auto">
+              Filtrar
+            </Button>
+          </div>
+        </form>
 
-      {applications.length === 0 ? (
-        <div className="card text-center text-sm text-slate-500">
-          Nenhuma candidatura{" "}
-          {Object.keys(filter).length ? "com esses filtros" : "ainda"}.{" "}
-          <Link
-            className="text-brand-600 hover:underline"
-            href="/candidaturas/nova"
-          >
-            Registrar uma
-          </Link>
-        </div>
-      ) : (
-        <div className="card overflow-x-auto p-0">
-          <table className="w-full min-w-[720px] text-sm">
-            <thead className="bg-slate-50 text-left text-slate-500">
-              <tr>
-                <th className="px-4 py-2 font-medium">Data</th>
-                <th className="px-4 py-2 font-medium">Empresa / vaga</th>
-                <th className="px-4 py-2 font-medium">Status</th>
-                <th className="px-4 py-2 font-medium">Origem</th>
-                <th className="px-4 py-2 font-medium">Canal</th>
-                <th className="px-4 py-2 font-medium">Currículo</th>
-                <th className="px-4 py-2 font-medium">Resposta</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {applications.map((a) => (
-                <tr key={a.id} className="hover:bg-slate-50">
-                  <td className="whitespace-nowrap px-4 py-2 tabular-nums">
-                    {fmtDate(a.appliedAt)}
-                  </td>
-                  <td className="px-4 py-2">
-                    <Link
-                      href={`/candidaturas/${a.id}`}
-                      className="font-medium hover:underline"
-                    >
-                      {a.company}
-                    </Link>
-                    <div className="text-slate-500">{a.role}</div>
-                    {a.needsFollowUp && (
-                      <div className="text-xs text-amber-700">
-                        {a.daysSinceLastContact} dias sem contato
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-4 py-2">
-                    <StatusBadge status={a.status} />
-                  </td>
-                  <td className="px-4 py-2">
-                    {a.origin === "ACTIVE" ? "Ativo" : "Passivo"}
-                  </td>
-                  <td className="px-4 py-2">{CHANNEL_LABELS[a.channel]}</td>
-                  <td className="px-4 py-2">
-                    {a.resume
-                      ? `${a.resume.title}${a.resume.version ? ` ${a.resume.version}` : ""}`
-                      : "—"}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-2">
-                    {a.respondedAt ? fmtDate(a.respondedAt) : "Não"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
+        {applications.length === 0 ? (
+          <Panel className="text-center text-sm text-muted-foreground">
+            Nenhuma candidatura{" "}
+            {Object.keys(filter).length ? "com esses filtros" : "ainda"}.{" "}
+            <Link
+              className="text-primary-ink hover:underline"
+              href="/candidaturas/nova"
+            >
+              Registrar uma
+            </Link>
+          </Panel>
+        ) : (
+          <div className="rounded-lg border bg-card">
+            <Table className="min-w-[720px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="px-4">Data</TableHead>
+                  <TableHead className="px-4">Empresa / vaga</TableHead>
+                  <TableHead className="px-4">Status</TableHead>
+                  <TableHead className="px-4">Origem</TableHead>
+                  <TableHead className="px-4">Canal</TableHead>
+                  <TableHead className="px-4">Currículo</TableHead>
+                  <TableHead className="px-4">Resposta</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {applications.map((a) => (
+                  <TableRow key={a.id}>
+                    <TableCell className="px-4 tabular-nums">
+                      {fmtDate(a.appliedAt)}
+                    </TableCell>
+                    <TableCell className="px-4 whitespace-normal">
+                      <Link
+                        href={`/candidaturas/${a.id}`}
+                        className="font-medium hover:underline"
+                      >
+                        {a.company}
+                      </Link>
+                      <div className="text-muted-foreground">{a.role}</div>
+                      {a.needsFollowUp && (
+                        <div className="text-xs text-warning">
+                          {a.daysSinceLastContact} dias sem contato
+                        </div>
+                      )}
+                    </TableCell>
+                    <TableCell className="px-4">
+                      <StatusBadge status={a.status} />
+                    </TableCell>
+                    <TableCell className="px-4">
+                      {a.origin === "ACTIVE" ? "Ativo" : "Passivo"}
+                    </TableCell>
+                    <TableCell className="px-4">
+                      {CHANNEL_LABELS[a.channel]}
+                    </TableCell>
+                    <TableCell className="px-4 whitespace-normal">
+                      {a.resume
+                        ? `${a.resume.title}${a.resume.version ? ` ${a.resume.version}` : ""}`
+                        : "—"}
+                    </TableCell>
+                    <TableCell className="px-4">
+                      {a.respondedAt ? fmtDate(a.respondedAt) : "Não"}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </div>
+    </>
   );
 }

@@ -107,6 +107,7 @@ services:
     environment:
       API_INTERNAL_URL: http://backend:4110
       APP_PUBLIC_URL: ${APP_PUBLIC_URL:?APP_PUBLIC_URL is required}
+      LANDING_PUBLIC_URL: ${LANDING_PUBLIC_URL:?LANDING_PUBLIC_URL is required}
     depends_on:
       backend: { condition: service_healthy }
     healthcheck:

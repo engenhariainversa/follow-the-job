@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageBar } from "@repo/ui/shell";
 import { authedGql } from "@/lib/session";
 import { Q_RESUMES, type Resume } from "@/lib/queries";
 import { todayIso } from "@/lib/format";
@@ -9,13 +10,18 @@ export const metadata: Metadata = { title: "Nova candidatura" };
 export default async function NewApplicationPage() {
   const { resumes } = await authedGql<{ resumes: Resume[] }>(Q_RESUMES);
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Nova candidatura</h1>
+    <>
+      <PageBar
+        crumbs={[
+          { label: "Candidaturas", href: "/candidaturas" },
+          { label: "Nova candidatura" },
+        ]}
+      />
       <ApplicationForm
         resumes={resumes}
         today={todayIso()}
         cmsUrl={process.env.CMS_PUBLIC_URL}
       />
-    </div>
+    </>
   );
 }

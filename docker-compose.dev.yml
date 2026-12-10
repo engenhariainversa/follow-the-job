@@ -66,6 +66,8 @@ services:
       - ./apps/app/components:/app/apps/app/components
       - ./apps/app/lib:/app/apps/app/lib
       - ./packages/api-client/src:/app/packages/api-client/src
+      - ./packages/ui/src:/app/packages/ui/src
+      - ./packages/brand/src:/app/packages/brand/src
     depends_on:
       backend: { condition: service_healthy }
 
@@ -79,6 +81,8 @@ services:
       - ./apps/cms/components:/app/apps/cms/components
       - ./apps/cms/lib:/app/apps/cms/lib
       - ./packages/api-client/src:/app/packages/api-client/src
+      - ./packages/ui/src:/app/packages/ui/src
+      - ./packages/brand/src:/app/packages/brand/src
     depends_on:
       backend: { condition: service_healthy }
 
@@ -89,7 +93,11 @@ services:
     environment: *dev-env
     volumes:
       - ./apps/landing/app:/app/apps/landing/app
+      - ./apps/landing/components:/app/apps/landing/components
+      - ./apps/landing/lib:/app/apps/landing/lib
       - ./packages/api-client/src:/app/packages/api-client/src
+      - ./packages/ui/src:/app/packages/ui/src
+      - ./packages/brand/src:/app/packages/brand/src
     depends_on:
       backend: { condition: service_healthy }
 

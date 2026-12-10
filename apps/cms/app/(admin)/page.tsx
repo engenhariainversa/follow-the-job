@@ -1,4 +1,5 @@
 import { landingContentSchema } from "@repo/types";
+import { PageBar } from "@repo/ui/shell";
 import { authedGql } from "@/lib/session";
 import { Q_LANDING, type SiteContent } from "@/lib/queries";
 import { LandingEditor } from "@/components/LandingEditor";
@@ -26,17 +27,17 @@ export default async function LandingPage() {
     JSON.stringify(landingContent.published);
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold">Landing page</h1>
-        <p className="text-sm text-slate-500">
+    <>
+      <PageBar crumbs={[{ label: "Landing page" }]} />
+      <div className="space-y-4">
+        <p className="text-sm text-muted-foreground">
           {landingContent.publishedAt
             ? `Publicada em ${new Date(landingContent.publishedAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}.`
             : "Ainda não publicada."}
           {hasUnpublished && " O rascunho tem alterações não publicadas."}
         </p>
+        <LandingEditor content={content} />
       </div>
-      <LandingEditor content={content} />
-    </div>
+    </>
   );
 }

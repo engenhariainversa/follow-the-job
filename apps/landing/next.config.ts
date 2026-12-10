@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   // NÃO vão junto: o Dockerfile copia os dois.
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname, "../.."),
-  transpilePackages: ["@repo/api-client", "@repo/types"],
+  transpilePackages: ["@repo/api-client", "@repo/types", "@repo/brand", "@repo/ui"],
   reactStrictMode: true,
   poweredByHeader: false,
 };

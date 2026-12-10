@@ -1,21 +1,42 @@
+import {
+  Ban,
+  CircleCheck,
+  CircleDashed,
+  Clock,
+  Handshake,
+  MessagesSquare,
+  Send,
+  Undo2,
+  type LucideIcon,
+} from "lucide-react";
 import { STATUS_LABELS, type ApplicationStatus } from "@repo/types";
+import { cn } from "@repo/ui/lib/utils";
 
-const COLORS: Record<ApplicationStatus, string> = {
-  APPLIED: "bg-sky-100 text-sky-800",
-  IN_PROCESS: "bg-indigo-100 text-indigo-800",
-  INTERVIEW: "bg-violet-100 text-violet-800",
-  OFFER: "bg-emerald-100 text-emerald-800",
-  HIRED: "bg-emerald-600 text-white",
-  REJECTED: "bg-rose-100 text-rose-800",
-  NO_RESPONSE: "bg-slate-200 text-slate-700",
-  WITHDRAWN: "bg-slate-100 text-slate-500",
+/**
+ * Estado = cor + ícone + texto, nunca só a cor. Vermelho é só erro/destruição (docs/brand.md):
+ * "Recusada" é um desfecho, não um erro, e fica neutra com ícone próprio.
+ */
+const STYLE: Record<ApplicationStatus, { tone: string; icon: LucideIcon }> = {
+  APPLIED: { tone: "bg-info-soft text-info", icon: Send },
+  IN_PROCESS: { tone: "bg-primary-soft text-primary-ink", icon: Clock },
+  INTERVIEW: { tone: "bg-primary-soft text-primary-ink", icon: MessagesSquare },
+  OFFER: { tone: "bg-success-soft text-success", icon: Handshake },
+  HIRED: { tone: "bg-success-soft text-success", icon: CircleCheck },
+  REJECTED: { tone: "bg-muted text-muted-foreground", icon: Ban },
+  NO_RESPONSE: { tone: "bg-muted text-muted-foreground", icon: CircleDashed },
+  WITHDRAWN: { tone: "bg-muted text-muted-foreground", icon: Undo2 },
 };
 
 export function StatusBadge({ status }: { status: ApplicationStatus }) {
+  const { tone, icon: Icon } = STYLE[status];
   return (
     <span
-      className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${COLORS[status]}`}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs font-medium whitespace-nowrap",
+        tone,
+      )}
     >
+      <Icon aria-hidden="true" className="size-3.5" />
       {STATUS_LABELS[status]}
     </span>
   );

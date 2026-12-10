@@ -26,3 +26,4 @@ export const M_UPDATE_RESUME = `mutation($id: ID!, $input: ResumeInput!) { updat
 export const M_DELETE_RESUME = `mutation($id: ID!) { deleteResume(id: $id) }`;
 export const M_SAVE_DRAFT = `mutation($content: JSON!) { saveLandingDraft(content: $content) { updatedAt } }`;
 export const M_PUBLISH = `mutation($content: JSON!) { publishLanding(content: $content) { publishedAt } }`;
+export const Q_ME = `{ me { id email name } }`;
