@@ -1,0 +1,5 @@
+{
+  "extends": "@repo/tsconfig/nestjs.json",
+  "compilerOptions": { "outDir": "./dist", "baseUrl": "./", "declaration": false, "lib": ["es2022"], "types": ["node", "jest"] },
+  "include": ["src/**/*.ts"]
+}

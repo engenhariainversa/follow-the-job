@@ -1,0 +1,92 @@
+# DESENVOLVIMENTO com hot reload. Credenciais fixas de dev (nunca use em produção).
+# docker compose -f docker-compose.dev.yml up --build
+# Login no app e no CMS: dev@follow-the-job.local / dev12345
+name: follow-the-job-dev
+
+x-dev-env: &dev-env
+  NODE_ENV: development
+  API_INTERNAL_URL: http://backend:4110
+  APP_PUBLIC_URL: http://localhost:4111
+  CMS_PUBLIC_URL: http://localhost:4112
+  LANDING_PUBLIC_URL: http://localhost:4113
+
+services:
+  db:
+    image: postgres:16-alpine
+    ports: ["5439:5432"]
+    environment:
+      POSTGRES_USER: ftj
+      POSTGRES_PASSWORD: ftj_dev
+      POSTGRES_DB: ftj
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ftj -d ftj"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: { context: ., dockerfile: Dockerfile.dev }
+    command: sh -c "pnpm --filter @repo/database build && pnpm --filter @repo/types build && pnpm --filter @repo/database db:migrate:deploy && pnpm --filter @repo/database db:seed && pnpm --filter backend dev"
+    ports: ["4110:4110"]
+    environment:
+      NODE_ENV: development
+      PORT: "4110"
+      DATABASE_URL: postgresql://ftj:ftj_dev@db:5432/ftj
+      JWT_SECRET: dev-secret-change-in-production
+      ADMIN_EMAIL: dev@follow-the-job.local
+      ADMIN_PASSWORD: dev12345
+      ADMIN_NAME: Dev
+    volumes:
+      - ./apps/backend/src:/app/apps/backend/src
+      - ./packages/database/prisma:/app/packages/database/prisma
+      - ./packages/database/src:/app/packages/database/src
+      - ./packages/types/src:/app/packages/types/src
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:4110/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+
+  app:
+    build: { context: ., dockerfile: Dockerfile.dev }
+    command: pnpm --filter app dev
+    ports: ["4111:4111"]
+    environment: *dev-env
+    volumes:
+      - ./apps/app/app:/app/apps/app/app
+      - ./apps/app/components:/app/apps/app/components
+      - ./apps/app/lib:/app/apps/app/lib
+      - ./packages/api-client/src:/app/packages/api-client/src
+    depends_on:
+      backend: { condition: service_healthy }
+
+  cms:
+    build: { context: ., dockerfile: Dockerfile.dev }
+    command: pnpm --filter cms dev
+    ports: ["4112:4112"]
+    environment: *dev-env
+    volumes:
+      - ./apps/cms/app:/app/apps/cms/app
+      - ./apps/cms/components:/app/apps/cms/components
+      - ./apps/cms/lib:/app/apps/cms/lib
+      - ./packages/api-client/src:/app/packages/api-client/src
+    depends_on:
+      backend: { condition: service_healthy }
+
+  landing:
+    build: { context: ., dockerfile: Dockerfile.dev }
+    command: pnpm --filter landing dev
+    ports: ["4113:4113"]
+    environment: *dev-env
+    volumes:
+      - ./apps/landing/app:/app/apps/landing/app
+      - ./packages/api-client/src:/app/packages/api-client/src
+    depends_on:
+      backend: { condition: service_healthy }
+
+volumes:
+  pgdata:

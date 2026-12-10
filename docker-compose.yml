@@ -1,0 +1,103 @@
+# PRODUÇÃO (jarvis). Recusa subir sem o .env do servidor; para desenvolver use docker-compose.dev.yml.
+# Os quatro serviços públicos entram na rede externa "proxy" e não publicam portas: o nginx do proxy
+# fala com eles pelo container_name (deploy/nginx/follow-the-job.conf).
+name: follow-the-job
+
+x-node-health: &node-health
+  interval: 10s
+  timeout: 5s
+  retries: 30
+  start_period: 20s
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: follow-the-job-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: { context: ., dockerfile: Dockerfile, target: backend }
+    image: follow-the-job-backend
+    container_name: follow-the-job-backend
+    environment:
+      NODE_ENV: production
+      PORT: "4110"
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL is required}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
+      ADMIN_NAME: ${ADMIN_NAME:-Pedro}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      <<: *node-health
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:4110/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+    networks: [default, proxy]
+    restart: unless-stopped
+
+  app:
+    build: { context: ., dockerfile: Dockerfile, target: app }
+    image: follow-the-job-app
+    container_name: follow-the-job-app
+    environment:
+      API_INTERNAL_URL: http://backend:4110
+      CMS_PUBLIC_URL: ${CMS_PUBLIC_URL:?CMS_PUBLIC_URL is required}
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      <<: *node-health
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:4111/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+    networks: [default, proxy]
+    restart: unless-stopped
+
+  cms:
+    build: { context: ., dockerfile: Dockerfile, target: cms }
+    image: follow-the-job-cms
+    container_name: follow-the-job-cms
+    environment:
+      API_INTERNAL_URL: http://backend:4110
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:?APP_PUBLIC_URL is required}
+      LANDING_PUBLIC_URL: ${LANDING_PUBLIC_URL:?LANDING_PUBLIC_URL is required}
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      <<: *node-health
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:4112/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+    networks: [default, proxy]
+    restart: unless-stopped
+
+  landing:
+    build: { context: ., dockerfile: Dockerfile, target: landing }
+    image: follow-the-job-landing
+    container_name: follow-the-job-landing
+    environment:
+      API_INTERNAL_URL: http://backend:4110
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:?APP_PUBLIC_URL is required}
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      <<: *node-health
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:4113/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+    networks: [default, proxy]
+    restart: unless-stopped
+
+volumes:
+  # "postgres" e não "pgdata": follow-the-job_pgdata guardou o banco do teste local de 10/12/2026 (senha de
+  # teste). Ver docs/lessons/2026-12-10-teste-local-com-nomes-de-producao.md.
+  postgres:
+
+networks:
+  proxy:
+    external: true

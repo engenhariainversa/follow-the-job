@@ -1,0 +1,14 @@
+node_modules
+.next
+dist
+.turbo
+build
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+uploads/
+coverage

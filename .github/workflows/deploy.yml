@@ -1,0 +1,127 @@
+name: Deploy (jarvis)
+
+# Todo push na main vai para produção no jarvis (compose project follow-the-job).
+# SEGURANÇA (repositório público): este workflow roda no runner self-hosted do jarvis, então NUNCA
+# adicione gatilhos pull_request/pull_request_target/issue_comment aqui. PRs rodam só no ci.yml, em
+# runner hospedado pelo GitHub.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.repository == 'engenhariainversa/follow-the-job'
+    runs-on: [self-hosted, jarvis-follow-the-job]
+    timeout-minutes: 40
+    env:
+      ENV_FILE: /mnt/hd2tb/follow-the-job/.env
+      COMPOSE: docker compose --env-file /mnt/hd2tb/follow-the-job/.env -f docker-compose.yml
+      PROXY_CONF_DIR: /mnt/hd2tb/proxy/nginx/conf.d
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # O .env de produção nasce no próprio servidor na primeira execução (senhas geradas aqui, chmod 600)
+      # e nunca passa pelo GitHub. Senha inicial do painel: `grep ADMIN_ /mnt/hd2tb/follow-the-job/.env` no jarvis.
+      # Para trocar um valor, edite o arquivo e rode o workflow de novo (workflow_dispatch).
+      - name: Ensure production .env exists (generated once on the server)
+        run: |
+          if [ -s "$ENV_FILE" ]; then
+            echo ".env already present, keeping it"
+          else
+            mkdir -p "$(dirname "$ENV_FILE")"
+            umask 077
+            PGPW=$(openssl rand -hex 24)
+            {
+              printf 'POSTGRES_USER=%s\n' ftj
+              printf 'POSTGRES_PASSWORD=%s\n' "$PGPW"
+              printf 'POSTGRES_DB=%s\n' ftj
+              printf 'DATABASE_URL=postgresql://ftj:%s@db:5432/ftj\n' "$PGPW"
+              printf 'JWT_SECRET=%s\n' "$(openssl rand -hex 64)"
+              printf 'ADMIN_EMAIL=%s\n' pedro@follow-the-job.local
+              printf 'ADMIN_PASSWORD=%s\n' "ftj-$(openssl rand -hex 10)"
+              printf 'ADMIN_NAME=%s\n' Pedro
+              printf 'APP_PUBLIC_URL=%s\n' https://follow-the-job-app.soupedrogoiano.dev
+              printf 'CMS_PUBLIC_URL=%s\n' https://follow-the-job-cms.soupedrogoiano.dev
+              printf 'LANDING_PUBLIC_URL=%s\n' https://follow-the-job-landing.soupedrogoiano.dev
+              printf 'CORS_ORIGINS=\n'
+            } > "$ENV_FILE"
+            chmod 600 "$ENV_FILE"
+            echo ".env generated at $ENV_FILE"
+          fi
+          for name in POSTGRES_USER POSTGRES_PASSWORD POSTGRES_DB DATABASE_URL JWT_SECRET ADMIN_EMAIL ADMIN_PASSWORD \
+                      APP_PUBLIC_URL CMS_PUBLIC_URL LANDING_PUBLIC_URL; do
+            grep -q "^$name=" "$ENV_FILE" || { echo "$name missing in $ENV_FILE"; exit 1; }
+          done
+
+      - name: Build images
+        run: $COMPOSE build
+
+      # O backend aplica as migrations e o seed no boot (CMD do Dockerfile); --wait espera todos healthy.
+      - name: Recreate services
+        run: $COMPOSE up -d --remove-orphans --wait --wait-timeout 300
+
+      - name: Install nginx conf in the proxy
+        run: |
+          if ! cmp -s deploy/nginx/follow-the-job.conf "$PROXY_CONF_DIR/follow-the-job.conf"; then
+            cp deploy/nginx/follow-the-job.conf "$PROXY_CONF_DIR/follow-the-job.conf"
+            docker exec proxy-nginx nginx -t
+            docker exec proxy-nginx nginx -s reload
+            echo "nginx conf updated and reloaded"
+          else
+            echo "nginx conf unchanged"
+          fi
+
+      - name: Verify DB schema matches schema.prisma (drift check)
+        run: docker exec follow-the-job-backend pnpm --filter @repo/database db:migrate:check
+
+      - name: Health check through the local proxy
+        run: |
+          probe() { curl -s -o /dev/null -w '%{http_code}' -H "Host: $1" -H 'X-Forwarded-Proto: https' "http://127.0.0.1$2"; }
+          curl -sf -H 'Host: follow-the-job.soupedrogoiano.dev' -H 'X-Forwarded-Proto: https' http://127.0.0.1/health
+          curl -sf -H 'Host: follow-the-job.soupedrogoiano.dev' -H 'X-Forwarded-Proto: https' \
+            -H 'content-type: application/json' -d '{"query":"{ health }"}' http://127.0.0.1/graphql | grep -q '"ok"'
+          check() {
+            for i in $(seq 1 30); do
+              code=$(probe "$1" "$2")
+              [ "$code" = "$3" ] && { echo "$1$2 -> $code"; return 0; }
+              sleep 2
+            done
+            echo "$1$2 -> $code (expected $3)"; return 1
+          }
+          check follow-the-job-landing.soupedrogoiano.dev / 200
+          check follow-the-job-app.soupedrogoiano.dev /login 200
+          check follow-the-job-app.soupedrogoiano.dev / 307
+          check follow-the-job-cms.soupedrogoiano.dev /login 200
+
+      # O título publicado no CMS (lido da API pública) tem que aparecer no HTML da landing pelo proxy.
+      - name: Smoke test — published landing title is on the landing
+        run: |
+          title=$(curl -sf -H 'Host: follow-the-job.soupedrogoiano.dev' -H 'X-Forwarded-Proto: https' \
+            -H 'content-type: application/json' -d '{"query":"{ publishedLandingContent }"}' http://127.0.0.1/graphql \
+            | docker exec -i follow-the-job-backend node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>process.stdout.write(JSON.parse(s).data.publishedLandingContent.hero.title))')
+          echo "published title: $title"
+          curl -sf -H 'Host: follow-the-job-landing.soupedrogoiano.dev' -H 'X-Forwarded-Proto: https' http://127.0.0.1/ > /tmp/ftj-landing.html
+          docker exec -i follow-the-job-backend node -e '
+            const t = process.argv[1]; let h = "";
+            const esc = (s) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#x27;");
+            process.stdin.on("data", (c) => (h += c)).on("end", () => {
+              if (t && (h.includes(t) || h.includes(esc(t)))) return console.log("title found on the landing");
+              console.error("title NOT found on the landing"); process.exit(1);
+            });' "$title" < /tmp/ftj-landing.html
+
+      - name: Logs on failure
+        if: failure()
+        run: $COMPOSE logs --tail=100 backend app cms landing || true
+
+      - name: Prune dangling images
+        if: success()
+        run: docker image prune -f

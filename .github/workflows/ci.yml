@@ -1,0 +1,29 @@
+name: CI
+
+# Roda em runner hospedado pelo GitHub (nunca no self-hosted: o repositório é público e PRs de fork
+# executariam código no jarvis).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @repo/database build && pnpm --filter @repo/types build
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter backend build
+      - run: pnpm --filter app build && pnpm --filter cms build && pnpm --filter landing build
