@@ -4,11 +4,20 @@ name: Deploy (jarvis)
 # SEGURANÇA (repositório público): este workflow roda no runner self-hosted do jarvis, então NUNCA
 # adicione gatilhos pull_request/pull_request_target/issue_comment aqui. PRs rodam só no ci.yml, em
 # runner hospedado pelo GitHub.
+#
+# Fluxo: .env → build → backup pg_dump → migrations + seed (container avulso) → :previous → up --wait
+#   → vhost → drift check → health (container + proxy local) → smoke → em falha: rollback :previous.
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      force_healthcheck_failure:
+        description: Forçar a falha do health check (testa o rollback para :previous)
+        type: boolean
+        default: false
 
+# Um deploy por vez e nenhum é cancelado no meio (um deploy cortado deixa a stack pela metade).
 concurrency:
   group: production-deploy
   cancel-in-progress: false
@@ -20,11 +29,27 @@ jobs:
   deploy:
     if: github.repository == 'engenhariainversa/follow-the-job'
     runs-on: [self-hosted, jarvis-follow-the-job]
-    timeout-minutes: 40
+    timeout-minutes: 45
+    # No nível do job: todo passo que chama `docker compose` (build, run, ps, logs) vê as mesmas variáveis.
     env:
+      STATE_DIR: /mnt/hd2tb/follow-the-job
       ENV_FILE: /mnt/hd2tb/follow-the-job/.env
       COMPOSE: docker compose --env-file /mnt/hd2tb/follow-the-job/.env -f docker-compose.yml
+      # Serviços construídos aqui; cada um tem `image: follow-the-job-<serviço>` fixo (é o que permite :previous).
+      SERVICES: backend app cms landing
+      DB_SERVICE: db
+      MIGRATE_SERVICE: backend
+      # Seed idempotente: cria o usuário dono e o conteúdo inicial só se ainda não existem.
+      MIGRATE_CMD: pnpm --filter @repo/database db:migrate:deploy && pnpm --filter @repo/database db:seed
+      BACKUP_KEEP: '10'
+      # serviço=URL vista DE DENTRO do container (a imagem não tem curl: o probe usa node).
+      HEALTH_CHECKS: >-
+        backend=http://127.0.0.1:4110/health
+        app=http://127.0.0.1:4111/login
+        cms=http://127.0.0.1:4112/login
+        landing=http://127.0.0.1:4113/
       PROXY_CONF_DIR: /mnt/hd2tb/proxy/nginx/conf.d
+      FORCE_HEALTHCHECK_FAILURE: ${{ inputs.force_healthcheck_failure || false }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -62,11 +87,51 @@ jobs:
             grep -q "^$name=" "$ENV_FILE" || { echo "$name missing in $ENV_FILE"; exit 1; }
           done
 
+      # Se o build falha, nada mudou: a versão antiga segue no ar.
       - name: Build images
-        run: $COMPOSE build
+        run: |
+          GIT_SHA=$(git rev-parse --short HEAD) BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
+            $COMPOSE build $SERVICES
 
-      # O backend aplica as migrations e o seed no boot (CMD do Dockerfile); --wait espera todos healthy.
+      # pg_dump de dentro do container do banco, com as credenciais dele (nada passa pelo log). Fica em
+      # $STATE_DIR/backups, fora do checkout; mantém os últimos $BACKUP_KEEP. Primeiro deploy: nada a salvar.
+      - name: Back up the database before migrating
+        run: |
+          if [ -z "$($COMPOSE ps -q --status running "$DB_SERVICE")" ]; then
+            echo "db not running (first deploy?): no backup"; exit 0
+          fi
+          mkdir -p "$STATE_DIR/backups"
+          umask 077
+          f="$STATE_DIR/backups/$(date -u +%Y%m%dT%H%M%SZ)-${GITHUB_SHA::7}.dump"
+          $COMPOSE exec -T "$DB_SERVICE" sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$f.tmp"
+          mv "$f.tmp" "$f"
+          ls -1t "$STATE_DIR"/backups/*.dump | tail -n +$((BACKUP_KEEP + 1)) | xargs -r rm -f
+          echo "backup: $f ($(du -h "$f" | cut -f1))"
+
+      # Container avulso com a imagem NOVA, antes de recriar qualquer coisa: se a migration falha, o app
+      # antigo continua no ar. `run` sobe o banco se ele ainda não existe (depends_on). Só migrations
+      # aditivas: o rollback abaixo volta o código, não o banco.
+      - name: Migrations and seed (one-off container)
+        run: $COMPOSE run --rm "$MIGRATE_SERVICE" sh -c "$MIGRATE_CMD"
+
+      # A imagem de cada container no ar vira <imagem>:previous. Lida do container, não da tag: o build acima
+      # já moveu a :latest para a versão nova.
+      - name: Tag running images as :previous
+        run: |
+          : > "$RUNNER_TEMP/previous"
+          for s in $SERVICES; do
+            cid=$($COMPOSE ps -q "$s")
+            [ -n "$cid" ] || { echo "$s not running: no :previous (first deploy?)"; continue; }
+            name=$(docker inspect -f '{{.Config.Image}}' "$cid")
+            repo=$name; case "${name##*/}" in *:*) repo=${name%:*} ;; esac
+            docker tag "$(docker inspect -f '{{.Image}}' "$cid")" "$repo:previous"
+            echo "$s $repo" >> "$RUNNER_TEMP/previous"
+            echo "$repo:previous <- $s"
+          done
+
+      # --wait espera o healthcheck de todos os serviços (todos têm um no compose).
       - name: Recreate services
+        id: up
         run: $COMPOSE up -d --remove-orphans --wait --wait-timeout 300
 
       - name: Install nginx conf in the proxy
@@ -80,48 +145,81 @@ jobs:
             echo "nginx conf unchanged"
           fi
 
+      # Voltar o código não corrige o banco: drift não dispara rollback, investigue.
       - name: Verify DB schema matches schema.prisma (drift check)
-        run: docker exec follow-the-job-backend pnpm --filter @repo/database db:migrate:check
+        run: $COMPOSE exec -T "$MIGRATE_SERVICE" pnpm --filter @repo/database db:migrate:check
 
-      - name: Health check through the local proxy
+      - name: Health check (inside the containers and through the local proxy)
+        id: health
         run: |
-          probe() { curl -s -o /dev/null -w '%{http_code}' -H "Host: $1" -H 'X-Forwarded-Proto: https' "http://127.0.0.1$2"; }
+          probe='fetch(process.argv[1]).then(r=>{console.log(process.argv[1],r.status);process.exit(r.ok?0:1)}).catch(e=>{console.log(process.argv[1],e.message);process.exit(1)})'
+          for pair in $HEALTH_CHECKS; do
+            s=${pair%%=*}; url=${pair#*=}; ok=0
+            for _ in $(seq 1 30); do
+              if $COMPOSE exec -T "$s" node -e "$probe" "$url"; then ok=1; break; fi
+              sleep 2
+            done
+            [ "$ok" = 1 ] || { echo "::error::$s did not answer $url"; exit 1; }
+          done
+
+          probe_proxy() { curl -s -o /dev/null -w '%{http_code}' -H "Host: $1" -H 'X-Forwarded-Proto: https' "http://127.0.0.1$2"; }
           curl -sf -H 'Host: follow-the-job.soupedrogoiano.dev' -H 'X-Forwarded-Proto: https' http://127.0.0.1/health
           curl -sf -H 'Host: follow-the-job.soupedrogoiano.dev' -H 'X-Forwarded-Proto: https' \
             -H 'content-type: application/json' -d '{"query":"{ health }"}' http://127.0.0.1/graphql | grep -q '"ok"'
           check() {
-            for i in $(seq 1 30); do
-              code=$(probe "$1" "$2")
+            for _ in $(seq 1 30); do
+              code=$(probe_proxy "$1" "$2")
               [ "$code" = "$3" ] && { echo "$1$2 -> $code"; return 0; }
               sleep 2
             done
-            echo "$1$2 -> $code (expected $3)"; return 1
+            echo "::error::$1$2 -> $code (expected $3)"; return 1
           }
           check follow-the-job-landing.soupedrogoiano.dev / 200
           check follow-the-job-app.soupedrogoiano.dev /login 200
           check follow-the-job-app.soupedrogoiano.dev / 307
           check follow-the-job-cms.soupedrogoiano.dev /login 200
 
+          if [ "$FORCE_HEALTHCHECK_FAILURE" = "true" ]; then
+            echo "::warning::force_healthcheck_failure: failing on purpose to exercise the rollback"
+            exit 1
+          fi
+
       # O título publicado no CMS (lido da API pública) tem que aparecer no HTML da landing pelo proxy.
       - name: Smoke test — published landing title is on the landing
+        id: smoke
         run: |
           title=$(curl -sf -H 'Host: follow-the-job.soupedrogoiano.dev' -H 'X-Forwarded-Proto: https' \
             -H 'content-type: application/json' -d '{"query":"{ publishedLandingContent }"}' http://127.0.0.1/graphql \
             | docker exec -i follow-the-job-backend node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>process.stdout.write(JSON.parse(s).data.publishedLandingContent.hero.title))')
           echo "published title: $title"
-          curl -sf -H 'Host: follow-the-job-landing.soupedrogoiano.dev' -H 'X-Forwarded-Proto: https' http://127.0.0.1/ > /tmp/ftj-landing.html
+          curl -sf -H 'Host: follow-the-job-landing.soupedrogoiano.dev' -H 'X-Forwarded-Proto: https' http://127.0.0.1/ > "$RUNNER_TEMP/ftj-landing.html"
           docker exec -i follow-the-job-backend node -e '
             const t = process.argv[1]; let h = "";
             const esc = (s) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#x27;");
             process.stdin.on("data", (c) => (h += c)).on("end", () => {
               if (t && (h.includes(t) || h.includes(esc(t)))) return console.log("title found on the landing");
               console.error("title NOT found on the landing"); process.exit(1);
-            });' "$title" < /tmp/ftj-landing.html
+            });' "$title" < "$RUNNER_TEMP/ftj-landing.html"
+
+      # Só quando a versão nova subiu e não respondeu. Falha de build, backup ou migration não chega aqui: nesses
+      # casos a versão antiga nunca saiu do ar. Migrations não voltam. O run termina vermelho de qualquer jeito.
+      - name: Roll back to :previous
+        if: failure() && (steps.up.outcome == 'failure' || steps.health.outcome == 'failure' || steps.smoke.outcome == 'failure')
+        run: |
+          [ -s "$RUNNER_TEMP/previous" ] || { echo "::error::no :previous image; nothing to roll back to"; exit 1; }
+          svcs=""
+          while read -r s repo; do
+            docker tag "$repo:previous" "$repo:latest"
+            svcs="$svcs $s"
+          done < "$RUNNER_TEMP/previous"
+          $COMPOSE up -d --no-build --wait --wait-timeout 300 $svcs
+          echo "::error::new version failed; rolled back to :previous ($svcs )"
 
       - name: Logs on failure
         if: failure()
-        run: $COMPOSE logs --tail=100 backend app cms landing || true
+        run: $COMPOSE logs --tail=150 backend app cms landing || true
 
+      # Só imagens sem tag: a :previous fica até o próximo deploy.
       - name: Prune dangling images
         if: success()
         run: docker image prune -f

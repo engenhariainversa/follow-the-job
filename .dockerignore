@@ -3,8 +3,12 @@ node_modules
 dist
 .turbo
 build
+coverage
+*.tsbuildinfo
 .git
 .gitignore
+.github
+.claude
 *.md
 .env*
 !.env.example

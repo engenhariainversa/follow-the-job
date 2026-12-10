@@ -1,4 +1,6 @@
 # PRODUÇÃO (jarvis). Recusa subir sem o .env do servidor; para desenvolver use docker-compose.dev.yml.
+# Migrations e seed NÃO rodam no boot do backend: são um passo do deploy (.github/workflows/deploy.yml),
+# num container avulso da imagem nova, antes de recriar os serviços.
 # Os quatro serviços públicos entram na rede externa "proxy" e não publicam portas: o nginx do proxy
 # fala com eles pelo container_name (deploy/nginx/follow-the-job.conf).
 name: follow-the-job
@@ -13,6 +15,8 @@ services:
   db:
     image: postgres:16-alpine
     container_name: follow-the-job-db
+    # UTC explícito: timestamp sem fuso comparado com now() erraria por horas em outro fuso.
+    command: ["postgres", "-c", "timezone=UTC"]
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
@@ -27,7 +31,13 @@ services:
     restart: unless-stopped
 
   backend:
-    build: { context: ., dockerfile: Dockerfile, target: backend }
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+      args: &version-args
+        GIT_SHA: ${GIT_SHA:-dev}
+        BUILD_TIME: ${BUILD_TIME:-}
     image: follow-the-job-backend
     container_name: follow-the-job-backend
     environment:
@@ -48,7 +58,11 @@ services:
     restart: unless-stopped
 
   app:
-    build: { context: ., dockerfile: Dockerfile, target: app }
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+      args: *version-args
     image: follow-the-job-app
     container_name: follow-the-job-app
     environment:
@@ -63,7 +77,11 @@ services:
     restart: unless-stopped
 
   cms:
-    build: { context: ., dockerfile: Dockerfile, target: cms }
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: cms
+      args: *version-args
     image: follow-the-job-cms
     container_name: follow-the-job-cms
     environment:
@@ -79,7 +97,11 @@ services:
     restart: unless-stopped
 
   landing:
-    build: { context: ., dockerfile: Dockerfile, target: landing }
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: landing
+      args: *version-args
     image: follow-the-job-landing
     container_name: follow-the-job-landing
     environment:
