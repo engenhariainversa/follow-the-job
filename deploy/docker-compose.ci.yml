@@ -3,25 +3,24 @@
 # Tira o que prende a stack ao servidor: container_name fixo (follow-the-job-*), a rede externa do proxy e as
 # tags de imagem de produção. Assim o teste nunca colide com nem sobrescreve a produção da mesma máquina
 # (docs/lessons/2026-12-10-teste-local-com-nomes-de-producao.md).
-x-ci-service: &ci-service
-  container_name: !reset null
-  networks: !reset [default]
-
 services:
   db:
     container_name: !reset null
   backend:
-    <<: *ci-service
+    container_name: !reset null
     image: ${CI_IMAGE_PREFIX:-tmp-ftj-ci}-backend
   app:
-    <<: *ci-service
+    container_name: !reset null
     image: ${CI_IMAGE_PREFIX:-tmp-ftj-ci}-app
   cms:
-    <<: *ci-service
+    container_name: !reset null
     image: ${CI_IMAGE_PREFIX:-tmp-ftj-ci}-cms
   landing:
-    <<: *ci-service
+    container_name: !reset null
     image: ${CI_IMAGE_PREFIX:-tmp-ftj-ci}-landing
 
+# A rede "proxy" vira uma rede do próprio projeto (tmp-ftj-<id>_proxy), nunca a externa do servidor.
+# (`networks: !reset` nos serviços não funciona no Compose do runner do GitHub: "refers to undefined network".)
 networks:
-  proxy: !reset null
+  proxy:
+    external: false
