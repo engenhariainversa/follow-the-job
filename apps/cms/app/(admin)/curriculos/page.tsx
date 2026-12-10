@@ -15,17 +15,14 @@ export default async function ResumesPage() {
       <PageBar crumbs={[{ label: "Currículos" }]} />
       <div className="space-y-6">
         <p className="text-sm text-muted-foreground">
-          As versões que você envia. Aparecem no formulário de candidatura do
-          painel.
+          As versões que você envia. Aparecem no formulário de candidatura do painel.
         </p>
         <Panel title="Novo currículo">
           <ResumeForm />
         </Panel>
         <Panel>
           {resumes.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Nenhum currículo cadastrado.
-            </p>
+            <p className="text-sm text-muted-foreground">Nenhum currículo cadastrado.</p>
           ) : (
             <ul className="divide-y">
               {resumes.map((r) => (

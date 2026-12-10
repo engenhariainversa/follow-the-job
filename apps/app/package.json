@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start --port 4111",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@repo/api-client": "workspace:*",
@@ -21,11 +22,13 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
     "@repo/tsconfig": "workspace:*",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^20.12.7",
     "@types/react": "~19.2.2",
     "@types/react-dom": "~19.2.2",
+    "eslint": "^9.39.5",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.4.5",
     "vitest": "^3.2.0"

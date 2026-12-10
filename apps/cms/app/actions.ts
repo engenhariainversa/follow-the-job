@@ -26,18 +26,12 @@ const str = (fd: FormData, k: string) => {
 
 export async function login(_: FormState, fd: FormData): Promise<FormState> {
   const email = str(fd, "email");
-  const password =
-    typeof fd.get("password") === "string"
-      ? (fd.get("password") as string)
-      : "";
+  const password = typeof fd.get("password") === "string" ? (fd.get("password") as string) : "";
   if (!email || !password) return { error: "Informe e-mail e senha." };
   try {
-    const data = await gql<{ login: { token: string } }>(
-      M_LOGIN,
-      { email, password },
-      undefined,
-      { "x-client-ip": await clientIp() },
-    );
+    const data = await gql<{ login: { token: string } }>(M_LOGIN, { email, password }, undefined, {
+      "x-client-ip": await clientIp(),
+    });
     await setToken(data.login.token);
   } catch (e) {
     return {
@@ -73,10 +67,7 @@ function landingFromForm(fd: FormData): LandingContent {
   };
 }
 
-export async function saveLanding(
-  _: FormState,
-  fd: FormData,
-): Promise<FormState> {
+export async function saveLanding(_: FormState, fd: FormData): Promise<FormState> {
   const content = landingFromForm(fd);
   const publish = fd.get("intent") === "publish";
   try {
@@ -93,10 +84,7 @@ export async function saveLanding(
   };
 }
 
-export async function saveResume(
-  _: FormState,
-  fd: FormData,
-): Promise<FormState> {
+export async function saveResume(_: FormState, fd: FormData): Promise<FormState> {
   const id = str(fd, "id");
   const input = {
     title: str(fd, "title"),
@@ -108,10 +96,7 @@ export async function saveResume(
   };
   if (!input.title) return { error: "Informe o nome do currículo." };
   try {
-    await authedGql(
-      id ? M_UPDATE_RESUME : M_CREATE_RESUME,
-      id ? { id, input } : { input },
-    );
+    await authedGql(id ? M_UPDATE_RESUME : M_CREATE_RESUME, id ? { id, input } : { input });
   } catch (e) {
     if (e instanceof ApiError) return { error: e.message };
     throw e;

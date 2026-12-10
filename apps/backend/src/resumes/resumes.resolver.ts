@@ -10,9 +10,7 @@ export class ResumesResolver {
   constructor(private readonly service: ResumesService) {}
 
   @Query(() => [ResumeModel])
-  resumes(
-    @Args("includeArchived", { defaultValue: false }) includeArchived: boolean,
-  ) {
+  resumes(@Args("includeArchived", { defaultValue: false }) includeArchived: boolean) {
     return this.service.list(includeArchived);
   }
 
@@ -22,10 +20,7 @@ export class ResumesResolver {
   }
 
   @Mutation(() => ResumeModel)
-  updateResume(
-    @Args("id", { type: () => ID }) id: string,
-    @Args("input") input: ResumeInput,
-  ) {
+  updateResume(@Args("id", { type: () => ID }) id: string, @Args("input") input: ResumeInput) {
     return this.service.update(id, input);
   }
 

@@ -16,12 +16,16 @@ describe("withLastGood", () => {
   });
 
   it("sem resposta anterior cai no fallback", async () => {
-    expect(await withLastGood("vazio", () => Promise.reject(new Error("fora")), [], { env: PROD })).toEqual([]);
+    expect(
+      await withLastGood("vazio", () => Promise.reject(new Error("fora")), [], { env: PROD }),
+    ).toEqual([]);
   });
 
   it("strict sobe o erro em produção, mas nunca no build", async () => {
     const fail = () => Promise.reject(new Error("fora"));
-    await expect(withLastGood("post:x", fail, null, { strict: true, env: PROD })).rejects.toThrow("fora");
+    await expect(withLastGood("post:x", fail, null, { strict: true, env: PROD })).rejects.toThrow(
+      "fora",
+    );
     expect(await withLastGood("post:x", fail, null, { strict: true, env: BUILD })).toBeNull();
   });
 });

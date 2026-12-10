@@ -1,5 +1,5 @@
-import type { ReactNode } from "react"
-import { cn } from "@repo/ui/lib/utils"
+import type { ReactNode } from "react";
+import { cn } from "@repo/ui/lib/utils";
 
 /**
  * Bloco de conteúdo do painel: superfície com borda fina, sem sombra. O título é `<h2>` (o `<h1>`
@@ -11,11 +11,11 @@ export function Panel({
   className,
   children,
 }: {
-  title?: ReactNode
+  title?: ReactNode;
   /** Ações do bloco, à direita do título (secundárias; a primária da tela fica na topbar). */
-  actions?: ReactNode
-  className?: string
-  children: ReactNode
+  actions?: ReactNode;
+  className?: string;
+  children: ReactNode;
 }) {
   return (
     <section className={cn("rounded-lg border bg-card p-5 text-card-foreground", className)}>
@@ -27,5 +27,5 @@ export function Panel({
       )}
       {children}
     </section>
-  )
+  );
 }

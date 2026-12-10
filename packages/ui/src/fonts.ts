@@ -1,4 +1,4 @@
-import localFont from 'next/font/local';
+import localFont from "next/font/local";
 
 /**
  * Fontes da marca servidas pelo próprio app (next/font/local): nenhuma requisição a terceiro em
@@ -13,17 +13,17 @@ import localFont from 'next/font/local';
  * Cada app põe `fontClassName` no <html>; o theme.css lê `--font-face-body` e `--font-face-heading`.
  */
 export const bodyFont = localFont({
-  src: '../assets/fonts/body-latin-wght.woff2',
-  weight: '400 700',
-  variable: '--font-face-body',
-  display: 'swap',
+  src: "../assets/fonts/body-latin-wght.woff2",
+  weight: "400 700",
+  variable: "--font-face-body",
+  display: "swap",
 });
 
 export const headingFont = localFont({
-  src: '../assets/fonts/heading-latin-wght.woff2',
-  weight: '500 700',
-  variable: '--font-face-heading',
-  display: 'swap',
+  src: "../assets/fonts/heading-latin-wght.woff2",
+  weight: "500 700",
+  variable: "--font-face-heading",
+  display: "swap",
 });
 
 export const fontClassName = `${bodyFont.variable} ${headingFont.variable}`;

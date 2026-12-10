@@ -8,8 +8,9 @@
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "clean": "turbo run clean",
-    "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
-    "docker:dev": "docker compose -f docker-compose.dev.yml up --build"
+    "format": "prettier --write .",
+    "docker:dev": "docker compose -f docker-compose.dev.yml up --build",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "prettier": "^3.0.0",

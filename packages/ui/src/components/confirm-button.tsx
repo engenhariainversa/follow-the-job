@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { useRef, type ComponentProps, type ReactNode } from "react"
+import { useRef, type ComponentProps, type ReactNode } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,8 +11,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@repo/ui/components/alert-dialog"
-import { Button } from "@repo/ui/components/button"
+} from "@repo/ui/components/alert-dialog";
+import { Button } from "@repo/ui/components/button";
 
 /**
  * Botão que envia o `<form>` em que está só depois de confirmado num `AlertDialog` (no lugar do
@@ -30,18 +30,18 @@ export function ConfirmButton({
   className,
   children,
 }: {
-  title: string
-  description?: ReactNode
-  confirmLabel?: string
-  cancelLabel?: string
+  title: string;
+  description?: ReactNode;
+  confirmLabel?: string;
+  cancelLabel?: string;
   /** O "Confirmar" é vermelho (ação destrutiva). */
-  destructive?: boolean
-  variant?: ComponentProps<typeof Button>["variant"]
-  size?: ComponentProps<typeof Button>["size"]
-  className?: string
-  children: ReactNode
+  destructive?: boolean;
+  variant?: ComponentProps<typeof Button>["variant"];
+  size?: ComponentProps<typeof Button>["size"];
+  className?: string;
+  children: ReactNode;
 }) {
-  const triggerRef = useRef<HTMLButtonElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null);
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -65,5 +65,5 @@ export function ConfirmButton({
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  )
+  );
 }

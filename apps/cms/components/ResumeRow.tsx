@@ -29,19 +29,12 @@ export function ResumeRow({ resume: r }: { resume: Resume }) {
   }
   return (
     <li
-      className={cn(
-        "flex flex-wrap items-start gap-3 py-3",
-        r.archived && "text-muted-foreground",
-      )}
+      className={cn("flex flex-wrap items-start gap-3 py-3", r.archived && "text-muted-foreground")}
     >
       <div className="min-w-0 flex-1">
         <div className="font-medium">
           {r.title}
-          {r.version && (
-            <span className="ml-2 text-sm text-muted-foreground">
-              {r.version}
-            </span>
-          )}
+          {r.version && <span className="ml-2 text-sm text-muted-foreground">{r.version}</span>}
           {r.language && (
             <span className="ml-2 rounded-sm bg-muted px-1.5 text-xs text-muted-foreground">
               {r.language}
@@ -54,9 +47,7 @@ export function ResumeRow({ resume: r }: { resume: Resume }) {
             </span>
           )}
         </div>
-        {r.notes && (
-          <div className="text-sm text-muted-foreground">{r.notes}</div>
-        )}
+        {r.notes && <div className="text-sm text-muted-foreground">{r.notes}</div>}
         <div className="text-xs text-muted-foreground">
           Usado em {r.usageCount ?? 0} candidatura(s)
           {r.url && (

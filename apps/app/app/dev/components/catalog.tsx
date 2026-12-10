@@ -55,10 +55,7 @@ function Components() {
           </Button>
           <Button disabled>Desabilitado</Button>
           <form onSubmit={(e) => e.preventDefault()}>
-            <ConfirmButton
-              title="Excluir esta candidatura?"
-              description="Não dá para desfazer."
-            >
+            <ConfirmButton title="Excluir esta candidatura?" description="Não dá para desfazer.">
               <Trash2 aria-hidden="true" /> Excluir com confirmação
             </ConfirmButton>
           </form>
@@ -200,9 +197,7 @@ export function Catalog({ framed }: { framed: boolean }) {
         </ul>
       </aside>
       <div className="min-w-0 flex-1">
-        <div className="flex h-14 items-center border-b px-6 text-sm font-semibold">
-          Catálogo
-        </div>
+        <div className="flex h-14 items-center border-b px-6 text-sm font-semibold">Catálogo</div>
         <div className="p-6">
           <Components />
         </div>

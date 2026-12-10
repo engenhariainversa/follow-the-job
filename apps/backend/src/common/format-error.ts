@@ -13,9 +13,7 @@ const CODE_BY_STATUS: Record<number, string> = {
  * Aqui o código passa a refletir o status (os apps decidem por ele) e o `originalError` e o stacktrace
  * saem da resposta.
  */
-export function formatGqlError(
-  formatted: GraphQLFormattedError,
-): GraphQLFormattedError {
+export function formatGqlError(formatted: GraphQLFormattedError): GraphQLFormattedError {
   const ext = (formatted.extensions ?? {}) as Record<string, unknown>;
   const status = typeof ext.status === "number" ? ext.status : undefined;
   const code =
@@ -23,10 +21,7 @@ export function formatGqlError(
     (typeof ext.code === "string" ? ext.code : "INTERNAL_SERVER_ERROR");
   const internal = code === "INTERNAL_SERVER_ERROR" && !status;
   return {
-    message:
-      internal && process.env.NODE_ENV === "production"
-        ? "Erro interno"
-        : formatted.message,
+    message: internal && process.env.NODE_ENV === "production" ? "Erro interno" : formatted.message,
     ...(formatted.path ? { path: formatted.path } : {}),
     extensions: { code, ...(status ? { status } : {}) },
   };

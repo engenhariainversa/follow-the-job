@@ -7,7 +7,7 @@
  * "texto secundário", nunca "cinza 500". Cor nova entra aqui, nos DOIS esquemas, e em mais nenhum lugar.
  */
 
-export type Scheme = 'light' | 'dark';
+export type Scheme = "light" | "dark";
 
 /** Tokens semânticos. Chave em camelCase; vira `--app-<kebab>` no CSS. */
 export interface SchemeColors {
@@ -52,70 +52,82 @@ export interface SchemeColors {
 
 export const colors: Record<Scheme, SchemeColors> = {
   light: {
-    bg: '#F6F7F9',
-    surface: '#FFFFFF',
-    surfaceRaised: '#FFFFFF',
-    subtle: '#EEF0F3',
-    border: '#E1E4E8',
-    borderStrong: '#878F99',
-    text: '#101418',
-    textMuted: '#58626D',
-    textInverse: '#F3F5F7',
-    primary: '#1D4ED8',
-    primaryHover: '#1E40AF',
-    onPrimary: '#FFFFFF',
-    primaryInk: '#1D4ED8',
-    primarySoft: '#E7EEFE',
-    focus: '#1D4ED8',
-    success: '#17703F',
-    successSoft: '#E1F4E8',
-    warning: '#8A5A00',
-    warningSoft: '#FFF1D6',
-    danger: '#C62828',
-    dangerSoft: '#FDE4E4',
-    onDanger: '#FFFFFF',
-    info: '#0B6E80',
-    infoSoft: '#DDF4F8',
+    bg: "#F6F7F9",
+    surface: "#FFFFFF",
+    surfaceRaised: "#FFFFFF",
+    subtle: "#EEF0F3",
+    border: "#E1E4E8",
+    borderStrong: "#878F99",
+    text: "#101418",
+    textMuted: "#58626D",
+    textInverse: "#F3F5F7",
+    primary: "#1D4ED8",
+    primaryHover: "#1E40AF",
+    onPrimary: "#FFFFFF",
+    primaryInk: "#1D4ED8",
+    primarySoft: "#E7EEFE",
+    focus: "#1D4ED8",
+    success: "#17703F",
+    successSoft: "#E1F4E8",
+    warning: "#8A5A00",
+    warningSoft: "#FFF1D6",
+    danger: "#C62828",
+    dangerSoft: "#FDE4E4",
+    onDanger: "#FFFFFF",
+    info: "#0B6E80",
+    infoSoft: "#DDF4F8",
   },
   dark: {
-    bg: '#0D1014',
-    surface: '#151A20',
-    surfaceRaised: '#1C232B',
-    subtle: '#222A33',
-    border: '#29313B',
-    borderStrong: '#66717D',
-    text: '#EEF1F4',
-    textMuted: '#9BA6B2',
-    textInverse: '#0D1014',
-    primary: '#7EA2FF',
-    primaryHover: '#9AB6FF',
-    onPrimary: '#0D1014',
-    primaryInk: '#9AB6FF',
-    primarySoft: '#1A2540',
-    focus: '#7EA2FF',
-    success: '#3ECF8E',
-    successSoft: '#10291D',
-    warning: '#FFB020',
-    warningSoft: '#2E2210',
-    danger: '#FF6B6B',
-    dangerSoft: '#361518',
-    onDanger: '#0D1014',
-    info: '#46D2EE',
-    infoSoft: '#0E2A33',
+    bg: "#0D1014",
+    surface: "#151A20",
+    surfaceRaised: "#1C232B",
+    subtle: "#222A33",
+    border: "#29313B",
+    borderStrong: "#66717D",
+    text: "#EEF1F4",
+    textMuted: "#9BA6B2",
+    textInverse: "#0D1014",
+    primary: "#7EA2FF",
+    primaryHover: "#9AB6FF",
+    onPrimary: "#0D1014",
+    primaryInk: "#9AB6FF",
+    primarySoft: "#1A2540",
+    focus: "#7EA2FF",
+    success: "#3ECF8E",
+    successSoft: "#10291D",
+    warning: "#FFB020",
+    warningSoft: "#2E2210",
+    danger: "#FF6B6B",
+    dangerSoft: "#361518",
+    onDanger: "#0D1014",
+    info: "#46D2EE",
+    infoSoft: "#0E2A33",
   },
 };
 
 /** Tema de quem ainda não escolheu nada e cujo sistema não diz preferência. */
-export const defaultScheme: Scheme = 'light';
+export const defaultScheme: Scheme = "light";
 
 /**
  * Famílias. No web a fonte vem de `next/font/local` (`@repo/ui/fonts`), que publica as variáveis
  * `--font-face-body` e `--font-face-heading`; o nome aqui é só documentação.
  */
 export const fonts = {
-  body: { family: 'Public Sans', cssVar: '--font-face-body', fallback: ['system-ui', 'sans-serif'] },
-  heading: { family: 'Bricolage Grotesque', cssVar: '--font-face-heading', fallback: ['system-ui', 'sans-serif'] },
-  mono: { family: 'ui-monospace', cssVar: null, fallback: ['SFMono-Regular', 'Menlo', 'Consolas', 'monospace'] },
+  body: {
+    family: "Public Sans",
+    cssVar: "--font-face-body",
+    fallback: ["system-ui", "sans-serif"],
+  },
+  heading: {
+    family: "Bricolage Grotesque",
+    cssVar: "--font-face-heading",
+    fallback: ["system-ui", "sans-serif"],
+  },
+  mono: {
+    family: "ui-monospace",
+    cssVar: null,
+    fallback: ["SFMono-Regular", "Menlo", "Consolas", "monospace"],
+  },
 } as const;
 
 /** Raios em px. Poucos e com papel: a interface fica coerente sem ninguém escolher número. */

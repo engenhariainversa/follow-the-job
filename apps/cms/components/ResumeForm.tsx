@@ -11,13 +11,7 @@ import { Textarea } from "@repo/ui/components/textarea";
 import { saveResume, type FormState } from "@/app/actions";
 import type { Resume } from "@/lib/queries";
 
-export function ResumeForm({
-  resume,
-  onDone,
-}: {
-  resume?: Resume;
-  onDone?: () => void;
-}) {
+export function ResumeForm({ resume, onDone }: { resume?: Resume; onDone?: () => void }) {
   const [state, onSubmit, pending] = useFormAction<FormState>(
     saveResume,
     {},
@@ -99,11 +93,7 @@ export function ResumeForm({
         />
       </div>
       <div className="flex items-center gap-2">
-        <Checkbox
-          id={`${id}-archived`}
-          name="archived"
-          defaultChecked={resume?.archived}
-        />
+        <Checkbox id={`${id}-archived`} name="archived" defaultChecked={resume?.archived} />
         <Label htmlFor={`${id}-archived`} className="font-normal">
           Arquivado (não aparece para novas candidaturas)
         </Label>

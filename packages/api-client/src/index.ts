@@ -38,20 +38,13 @@ export async function gql<T>(
       cache: "no-store",
     });
   } catch (e) {
-    throw new ApiError(
-      `API indisponível (${(e as Error).message})`,
-      "UNAVAILABLE",
-    );
+    throw new ApiError(`API indisponível (${(e as Error).message})`, "UNAVAILABLE");
   }
   const json = (await res.json().catch(() => null)) as {
     data?: T;
     errors?: { message: string; extensions?: { code?: string } }[];
   } | null;
-  if (!json)
-    throw new ApiError(
-      `Resposta inválida da API (HTTP ${res.status})`,
-      "BAD_RESPONSE",
-    );
+  if (!json) throw new ApiError(`Resposta inválida da API (HTTP ${res.status})`, "BAD_RESPONSE");
   if (json.errors?.length) {
     const first = json.errors[0]!;
     throw new ApiError(first.message, first.extensions?.code);

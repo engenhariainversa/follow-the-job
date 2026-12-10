@@ -1,22 +1,13 @@
 import type { Metadata } from "next";
 import { PageBar } from "@repo/ui/shell";
 import { authedGql } from "@/lib/session";
-import {
-  Q_APPLICATION,
-  Q_RESUMES,
-  type Application,
-  type Resume,
-} from "@/lib/queries";
+import { Q_APPLICATION, Q_RESUMES, type Application, type Resume } from "@/lib/queries";
 import { todayIso } from "@/lib/format";
 import { ApplicationForm } from "@/components/ApplicationForm";
 
 export const metadata: Metadata = { title: "Editar candidatura" };
 
-export default async function EditApplicationPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function EditApplicationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [{ application }, { resumes }] = await Promise.all([
     authedGql<{ application: Application }>(Q_APPLICATION, { id }),

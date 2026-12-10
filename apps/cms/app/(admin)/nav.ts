@@ -5,10 +5,7 @@ import type { NavGroup, NavItem } from "@repo/ui/shell/nav";
  * Menu do CMS como dado. Os outros apps do produto (painel e landing publicada) entram como links
  * externos, só quando o endereço deles está configurado.
  */
-export function adminNav(env: {
-  appUrl?: string;
-  landingUrl?: string;
-}): NavGroup[] {
+export function adminNav(env: { appUrl?: string; landingUrl?: string }): NavGroup[] {
   const shortcuts: NavItem[] = [
     ...(env.appUrl
       ? [

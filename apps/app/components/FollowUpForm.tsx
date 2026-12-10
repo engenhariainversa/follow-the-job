@@ -30,10 +30,7 @@ export function FollowUpForm({
   );
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="grid grid-cols-1 gap-3 md:grid-cols-4"
-    >
+    <form onSubmit={onSubmit} className="grid grid-cols-1 gap-3 md:grid-cols-4">
       <input type="hidden" name="applicationId" value={applicationId} />
       {state.error && (
         <Notice tone="danger" className="md:col-span-4">

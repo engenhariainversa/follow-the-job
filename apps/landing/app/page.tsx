@@ -25,9 +25,7 @@ export default async function Home() {
                 {c.hero.eyebrow}
               </p>
             )}
-            <h1 className="text-4xl leading-tight font-bold md:text-5xl">
-              {c.hero.title}
-            </h1>
+            <h1 className="text-4xl leading-tight font-bold md:text-5xl">{c.hero.title}</h1>
             {c.hero.subtitle && (
               <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
                 {c.hero.subtitle}
@@ -43,14 +41,8 @@ export default async function Home() {
             <dl className="mx-auto grid max-w-5xl grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
               {c.features.map((f) => (
                 <div key={f.title} className="border-t pt-4">
-                  <dt className="font-heading text-lg font-semibold">
-                    {f.title}
-                  </dt>
-                  {f.description && (
-                    <dd className="mt-2 text-muted-foreground">
-                      {f.description}
-                    </dd>
-                  )}
+                  <dt className="font-heading text-lg font-semibold">{f.title}</dt>
+                  {f.description && <dd className="mt-2 text-muted-foreground">{f.description}</dd>}
                 </div>
               ))}
             </dl>

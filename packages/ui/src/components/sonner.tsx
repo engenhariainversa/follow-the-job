@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import {
   CircleCheckIcon,
@@ -6,29 +6,32 @@ import {
   Loader2Icon,
   OctagonXIcon,
   TriangleAlertIcon,
-} from "lucide-react"
-import { useEffect, useState } from "react"
-import { Toaster as Sonner, type ToasterProps } from "sonner"
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 /**
  * Sem `next-themes`: o tema vem do cookie lido no servidor e mora em `<html data-theme>`.
  * Sem atributo = "system" (o sonner segue o `prefers-color-scheme`).
  */
 function useDocumentTheme(): ToasterProps["theme"] {
-  const [theme, setTheme] = useState<ToasterProps["theme"]>("system")
+  const [theme, setTheme] = useState<ToasterProps["theme"]>("system");
   useEffect(() => {
     const read = () =>
-      setTheme((document.documentElement.dataset.theme as ToasterProps["theme"]) ?? "system")
-    read()
-    const observer = new MutationObserver(read)
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] })
-    return () => observer.disconnect()
-  }, [])
-  return theme
+      setTheme((document.documentElement.dataset.theme as ToasterProps["theme"]) ?? "system");
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, []);
+  return theme;
 }
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const theme = useDocumentTheme()
+  const theme = useDocumentTheme();
 
   return (
     <Sonner
@@ -51,8 +54,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       {...props}
     />
-  )
-}
+  );
+};
 
-export { Toaster }
-export { toast } from "sonner"
+export { Toaster };
+export { toast } from "sonner";

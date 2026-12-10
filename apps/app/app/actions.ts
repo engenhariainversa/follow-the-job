@@ -24,19 +24,13 @@ const str = (fd: FormData, k: string) => {
 
 export async function login(_: FormState, fd: FormData): Promise<FormState> {
   const email = str(fd, "email");
-  const password =
-    typeof fd.get("password") === "string"
-      ? (fd.get("password") as string)
-      : "";
+  const password = typeof fd.get("password") === "string" ? (fd.get("password") as string) : "";
   if (!email || !password) return { error: "Informe e-mail e senha." };
   try {
     const ip = await clientIp();
-    const data = await gql<{ login: { token: string } }>(
-      M_LOGIN,
-      { email, password },
-      undefined,
-      { "x-client-ip": ip },
-    );
+    const data = await gql<{ login: { token: string } }>(M_LOGIN, { email, password }, undefined, {
+      "x-client-ip": ip,
+    });
     await setToken(data.login.token);
   } catch (e) {
     return {
@@ -74,27 +68,19 @@ function applicationInput(fd: FormData) {
   };
 }
 
-export async function saveApplication(
-  _: FormState,
-  fd: FormData,
-): Promise<FormState> {
+export async function saveApplication(_: FormState, fd: FormData): Promise<FormState> {
   const id = str(fd, "id");
   const input = applicationInput(fd);
-  if (!input.company || !input.role)
-    return { error: "Empresa e vaga são obrigatórias." };
+  if (!input.company || !input.role) return { error: "Empresa e vaga são obrigatórias." };
   if (!input.appliedAt) return { error: "Informe a data da candidatura." };
-  if (!input.origin || !input.channel)
-    return { error: "Informe a origem e o canal." };
+  if (!input.origin || !input.channel) return { error: "Informe a origem e o canal." };
   let savedId: string;
   try {
     if (id) {
       await authedGql(M_UPDATE, { id, input });
       savedId = id;
     } else {
-      const data = await authedGql<{ createApplication: { id: string } }>(
-        M_CREATE,
-        { input },
-      );
+      const data = await authedGql<{ createApplication: { id: string } }>(M_CREATE, { input });
       savedId = data.createApplication.id;
     }
   } catch (e) {
@@ -113,10 +99,7 @@ export async function deleteApplication(fd: FormData) {
   redirect("/candidaturas");
 }
 
-export async function addFollowUp(
-  _: FormState,
-  fd: FormData,
-): Promise<FormState> {
+export async function addFollowUp(_: FormState, fd: FormData): Promise<FormState> {
   const applicationId = str(fd, "applicationId");
   const input = {
     date: str(fd, "date"),

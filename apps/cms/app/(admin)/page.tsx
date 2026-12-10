@@ -5,9 +5,7 @@ import { Q_LANDING, type SiteContent } from "@/lib/queries";
 import { LandingEditor } from "@/components/LandingEditor";
 
 export default async function LandingPage() {
-  const { landingContent } = await authedGql<{ landingContent: SiteContent }>(
-    Q_LANDING,
-  );
+  const { landingContent } = await authedGql<{ landingContent: SiteContent }>(Q_LANDING);
   const parsed = landingContentSchema.safeParse(landingContent.draft);
   const content = parsed.success
     ? parsed.data
@@ -23,8 +21,7 @@ export default async function LandingPage() {
         footer: { text: "" },
       };
   const hasUnpublished =
-    JSON.stringify(landingContent.draft) !==
-    JSON.stringify(landingContent.published);
+    JSON.stringify(landingContent.draft) !== JSON.stringify(landingContent.published);
 
   return (
     <>

@@ -39,7 +39,8 @@ export async function withLastGood<T>(
   const env = options.env ?? process.env;
   try {
     const result = await run();
-    if (memory.has(key)) memory.delete(key); // reinsere no fim: LRU pela ordem do Map
+    if (memory.has(key))
+      memory.delete(key); // reinsere no fim: LRU pela ordem do Map
     else if (memory.size >= MAX_ENTRIES) memory.delete(memory.keys().next().value as string);
     memory.set(key, result);
     return result;

@@ -19,10 +19,10 @@ export function LandingEditor({ content }: { content: LandingContent }) {
   const [state, onSubmit, pending] = useFormAction<FormState>(saveLanding, {});
   // id estável por destaque: com o índice como key, remover um item faria os inputs (não controlados) mostrarem o texto do vizinho.
   const [features, setFeatures] = useState(() =>
-    (content.features.length
-      ? content.features
-      : [{ title: "", description: "" }]
-    ).map((f, i) => ({ ...f, id: i })),
+    (content.features.length ? content.features : [{ title: "", description: "" }]).map((f, i) => ({
+      ...f,
+      id: i,
+    })),
   );
   const [nextId, setNextId] = useState(content.features.length + 1);
 
@@ -31,13 +31,7 @@ export function LandingEditor({ content }: { content: LandingContent }) {
       {/* Ações na topbar; `name="intent"` segue no FormData pelo botão que enviou (useFormAction).
           "Publicar" vem primeiro: é o botão padrão do form (Enter publica, como antes). */}
       <PageActions>
-        <Button
-          type="submit"
-          form={FORM_ID}
-          name="intent"
-          value="publish"
-          disabled={pending}
-        >
+        <Button type="submit" form={FORM_ID} name="intent" value="publish" disabled={pending}>
           {pending ? "Salvando…" : "Publicar"}
         </Button>
         <Button
@@ -56,16 +50,8 @@ export function LandingEditor({ content }: { content: LandingContent }) {
         {state.ok && <Notice tone="success">{state.ok}</Notice>}
 
         <Section legend="Topo (hero)">
-          <Field
-            label="Chamada pequena"
-            name="hero_eyebrow"
-            value={content.hero.eyebrow}
-          />
-          <Field
-            label="Título *"
-            name="hero_title"
-            value={content.hero.title}
-          />
+          <Field label="Chamada pequena" name="hero_eyebrow" value={content.hero.eyebrow} />
+          <Field label="Título *" name="hero_title" value={content.hero.title} />
           <div className="grid gap-1.5">
             <Label htmlFor="hero_subtitle">Subtítulo</Label>
             <Textarea
@@ -76,11 +62,7 @@ export function LandingEditor({ content }: { content: LandingContent }) {
             />
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Field
-              label="Texto do botão *"
-              name="hero_ctaLabel"
-              value={content.hero.ctaLabel}
-            />
+            <Field label="Texto do botão *" name="hero_ctaLabel" value={content.hero.ctaLabel} />
             <Field
               label="Link do botão *"
               name="hero_ctaUrl"
@@ -113,9 +95,7 @@ export function LandingEditor({ content }: { content: LandingContent }) {
               <Button
                 type="button"
                 variant="ghost"
-                onClick={() =>
-                  setFeatures((fs) => fs.filter((_, j) => j !== i))
-                }
+                onClick={() => setFeatures((fs) => fs.filter((_, j) => j !== i))}
               >
                 <Trash2 aria-hidden="true" /> Remover
               </Button>
@@ -127,10 +107,7 @@ export function LandingEditor({ content }: { content: LandingContent }) {
               variant="outline"
               className="justify-self-start"
               onClick={() => {
-                setFeatures((fs) => [
-                  ...fs,
-                  { title: "", description: "", id: nextId },
-                ]);
+                setFeatures((fs) => [...fs, { title: "", description: "", id: nextId }]);
                 setNextId((n) => n + 1);
               }}
             >
@@ -140,24 +117,14 @@ export function LandingEditor({ content }: { content: LandingContent }) {
         </Section>
 
         <Section legend="Rodapé">
-          <Field
-            label="Texto do rodapé"
-            name="footer_text"
-            value={content.footer.text}
-          />
+          <Field label="Texto do rodapé" name="footer_text" value={content.footer.text} />
         </Section>
       </form>
     </>
   );
 }
 
-function Section({
-  legend,
-  children,
-}: {
-  legend: string;
-  children: ReactNode;
-}) {
+function Section({ legend, children }: { legend: string; children: ReactNode }) {
   return (
     <fieldset className="grid grid-cols-1 gap-4 rounded-lg border bg-card p-5">
       <legend className="px-1 font-heading font-semibold">{legend}</legend>
@@ -180,13 +147,7 @@ function Field({
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={name}>{label}</Label>
-      <Input
-        className="bg-card"
-        id={name}
-        name={name}
-        type={type}
-        defaultValue={value}
-      />
+      <Input className="bg-card" id={name} name={name} type={type} defaultValue={value} />
     </div>
   );
 }

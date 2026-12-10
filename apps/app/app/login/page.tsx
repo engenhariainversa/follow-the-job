@@ -17,9 +17,7 @@ export default async function LoginPage({
           <Logo className="size-6" />
           Follow the Job
         </h1>
-        <p className="mb-6 text-sm text-muted-foreground">
-          Entre para ver suas candidaturas.
-        </p>
+        <p className="mb-6 text-sm text-muted-foreground">Entre para ver suas candidaturas.</p>
         <LoginForm expired={expirada === "1"} />
       </div>
     </main>

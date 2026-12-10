@@ -16,18 +16,11 @@ export class AuthService {
     private readonly jwt: JwtService,
   ) {}
 
-  async login(
-    email: string,
-    password: string,
-    ip: string,
-  ): Promise<AuthPayload> {
+  async login(email: string, password: string, ip: string): Promise<AuthPayload> {
     if (!this.limiter.take(ip)) {
-      throw new GraphQLError(
-        "Muitas tentativas. Tente de novo em alguns minutos.",
-        {
-          extensions: { code: "TOO_MANY_REQUESTS" },
-        },
-      );
+      throw new GraphQLError("Muitas tentativas. Tente de novo em alguns minutos.", {
+        extensions: { code: "TOO_MANY_REQUESTS" },
+      });
     }
     const user = await this.prisma.user.findUnique({
       where: { email: email.trim().toLowerCase() },

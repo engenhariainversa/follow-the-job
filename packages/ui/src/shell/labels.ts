@@ -1,4 +1,4 @@
-import type { ThemePreference } from '@repo/ui/lib/theme';
+import type { ThemePreference } from "@repo/ui/lib/theme";
 
 /**
  * Textos do shell (padrão pt-BR). Mora fora de `app-sidebar.tsx` de propósito: um valor (não
@@ -17,11 +17,11 @@ export interface ShellLabels {
 }
 
 export const defaultShellLabels: ShellLabels = {
-  collapse: 'Recolher menu',
-  expand: 'Abrir menu',
-  close: 'Fechar menu',
-  theme: 'Tema',
-  themes: { system: 'Sistema', light: 'Claro', dark: 'Escuro' },
-  logout: 'Sair',
-  newTab: 'abre em outra aba',
+  collapse: "Recolher menu",
+  expand: "Abrir menu",
+  close: "Fechar menu",
+  theme: "Tema",
+  themes: { system: "Sistema", light: "Claro", dark: "Escuro" },
+  logout: "Sair",
+  newTab: "abre em outra aba",
 };

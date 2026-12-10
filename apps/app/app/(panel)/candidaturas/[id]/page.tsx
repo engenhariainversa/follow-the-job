@@ -20,31 +20,20 @@ export const metadata: Metadata = { title: "Candidatura" };
 
 async function load(id: string): Promise<Application> {
   try {
-    return (
-      await authedGql<{ application: Application }>(Q_APPLICATION, { id })
-    ).application;
+    return (await authedGql<{ application: Application }>(Q_APPLICATION, { id })).application;
   } catch (e) {
     if (e instanceof ApiError && e.code === "NOT_FOUND") notFound();
     throw e;
   }
 }
 
-export default async function ApplicationPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function ApplicationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const a = await load(id);
 
   return (
     <>
-      <PageBar
-        crumbs={[
-          { label: "Candidaturas", href: "/candidaturas" },
-          { label: a.company },
-        ]}
-      >
+      <PageBar crumbs={[{ label: "Candidaturas", href: "/candidaturas" }, { label: a.company }]}>
         <form action={deleteApplication}>
           <input type="hidden" name="id" value={a.id} />
           <ConfirmButton
@@ -69,8 +58,7 @@ export default async function ApplicationPage({
         {a.needsFollowUp && (
           <p className="flex items-center gap-2 rounded-md border border-warning bg-warning-soft p-3 text-sm text-warning">
             <AlertTriangle aria-hidden="true" className="size-4 shrink-0" />
-            {a.daysSinceLastContact} dias sem nenhum contato. Hora de um
-            follow-up?
+            {a.daysSinceLastContact} dias sem nenhum contato. Hora de um follow-up?
           </p>
         )}
 
@@ -97,10 +85,7 @@ export default async function ApplicationPage({
           <Info label="Faixa salarial" value={a.salary ?? "—"} />
           <Info
             label="Contato"
-            value={
-              [a.contactName, a.contactEmail].filter(Boolean).join(" · ") ||
-              "—"
-            }
+            value={[a.contactName, a.contactEmail].filter(Boolean).join(" · ") || "—"}
           />
           <Info
             label="Resposta"
@@ -118,9 +103,7 @@ export default async function ApplicationPage({
         </Panel>
 
         <Panel title="O que respondi">
-          <p className="text-sm whitespace-pre-wrap">
-            {a.answers || "Nada registrado."}
-          </p>
+          <p className="text-sm whitespace-pre-wrap">{a.answers || "Nada registrado."}</p>
           {a.notes && (
             <>
               <h2 className="mt-4 mb-2 text-base font-semibold">Anotações</h2>
@@ -131,11 +114,7 @@ export default async function ApplicationPage({
 
         <Panel title="Follow-ups e contatos">
           <div className="space-y-4">
-            <FollowUpForm
-              applicationId={a.id}
-              today={todayIso()}
-              defaultChannel={a.channel}
-            />
+            <FollowUpForm applicationId={a.id} today={todayIso()} defaultChannel={a.channel} />
             {a.followUps.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 Nenhum contato registrado depois da candidatura.
@@ -146,10 +125,7 @@ export default async function ApplicationPage({
                   const received = f.direction === "RECEIVED";
                   const Icon = received ? ArrowDownLeft : ArrowUpRight;
                   return (
-                    <li
-                      key={f.id}
-                      className="flex flex-wrap items-start gap-3 py-2 text-sm"
-                    >
+                    <li key={f.id} className="flex flex-wrap items-start gap-3 py-2 text-sm">
                       <span className="w-24 text-muted-foreground tabular-nums">
                         {fmtDate(f.date)}
                       </span>
@@ -164,19 +140,11 @@ export default async function ApplicationPage({
                         <Icon aria-hidden="true" className="size-3.5" />
                         {DIRECTION_LABELS[f.direction]}
                       </span>
-                      <span className="text-muted-foreground">
-                        {CHANNEL_LABELS[f.channel]}
-                      </span>
-                      <span className="min-w-0 flex-1 whitespace-pre-wrap">
-                        {f.note}
-                      </span>
+                      <span className="text-muted-foreground">{CHANNEL_LABELS[f.channel]}</span>
+                      <span className="min-w-0 flex-1 whitespace-pre-wrap">{f.note}</span>
                       <form action={deleteFollowUp}>
                         <input type="hidden" name="id" value={f.id} />
-                        <input
-                          type="hidden"
-                          name="applicationId"
-                          value={a.id}
-                        />
+                        <input type="hidden" name="applicationId" value={a.id} />
                         <Button
                           type="submit"
                           variant="ghost"
@@ -198,15 +166,7 @@ export default async function ApplicationPage({
   );
 }
 
-function Info({
-  label,
-  value,
-  href,
-}: {
-  label: string;
-  value: string;
-  href?: string;
-}) {
+function Info({ label, value, href }: { label: string; value: string; href?: string }) {
   return (
     <div className="min-w-0">
       <div className="text-muted-foreground">{label}</div>

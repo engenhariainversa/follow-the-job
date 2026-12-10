@@ -1,14 +1,6 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import type { Application, FollowUp, Prisma, Resume } from "@repo/database";
-import {
-  daysSinceLastContact,
-  needsFollowUp,
-  OPEN_STATUSES,
-} from "@repo/types";
+import { daysSinceLastContact, needsFollowUp, OPEN_STATUSES } from "@repo/types";
 import { PrismaService } from "../prisma/prisma.service";
 import { formatDate, parseDate } from "../common/dates";
 import type {
@@ -35,10 +27,7 @@ function clean(v: string | null | undefined): string | null {
   return t ? t : null;
 }
 
-export function toModel(
-  row: ApplicationRow,
-  now: Date = new Date(),
-): ApplicationModel {
+export function toModel(row: ApplicationRow, now: Date = new Date()): ApplicationModel {
   const followUpDates = row.followUps.map((f) => f.date);
   return {
     ...row,
@@ -49,19 +38,14 @@ export function toModel(
       { status: row.status, appliedAt: row.appliedAt, followUpDates },
       now,
     ),
-    daysSinceLastContact: daysSinceLastContact(
-      { appliedAt: row.appliedAt, followUpDates },
-      now,
-    ),
+    daysSinceLastContact: daysSinceLastContact({ appliedAt: row.appliedAt, followUpDates }, now),
   };
 }
 
 function count<T extends string>(rows: T[]): CountByKey[] {
   const m = new Map<string, number>();
   for (const r of rows) m.set(r, (m.get(r) ?? 0) + 1);
-  return [...m]
-    .map(([key, n]) => ({ key, count: n }))
-    .sort((a, b) => b.count - a.count);
+  return [...m].map(([key, n]) => ({ key, count: n })).sort((a, b) => b.count - a.count);
 }
 
 @Injectable()
@@ -90,9 +74,7 @@ export class ApplicationsService {
         answers: clean(input.answers),
         contactName: clean(input.contactName),
         contactEmail: clean(input.contactEmail),
-        respondedAt: input.respondedAt
-          ? parseDate(input.respondedAt, "Data da resposta")
-          : null,
+        respondedAt: input.respondedAt ? parseDate(input.respondedAt, "Data da resposta") : null,
         responseSummary: clean(input.responseSummary),
         notes: clean(input.notes),
       };
@@ -161,10 +143,7 @@ export class ApplicationsService {
   }
 
   /** Registra um contato. Um contato RECEBIDO marca a primeira resposta se ela ainda não existe. */
-  async addFollowUp(
-    applicationId: string,
-    input: FollowUpInput,
-  ): Promise<ApplicationModel> {
+  async addFollowUp(applicationId: string, input: FollowUpInput): Promise<ApplicationModel> {
     const app = await this.get(applicationId);
     let date: Date;
     try {

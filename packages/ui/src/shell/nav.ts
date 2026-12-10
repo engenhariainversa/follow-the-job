@@ -1,5 +1,5 @@
-import type { LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 /**
  * O menu é DADO, não JSX: o app declara grupos de `{ href, label, icon }` num `nav.ts` e o shell
@@ -27,15 +27,15 @@ export interface NavGroup {
  * Item que atravessa a fronteira servidor → cliente: ícone já como elemento. Um componente
  * (função) não pode ser prop de componente cliente vindo do servidor; um elemento pode.
  */
-export type ClientNavItem = Omit<NavItem, 'icon'> & { icon: ReactNode };
+export type ClientNavItem = Omit<NavItem, "icon"> & { icon: ReactNode };
 export type ClientNavGroup = { label?: string; items: ClientNavItem[] };
 
-type Target = Pick<NavItem, 'href' | 'exact'>;
+type Target = Pick<NavItem, "href" | "exact">;
 
 /** A rota é o item ou, se não for exato, uma sub-rota dele. */
 export function matchesPath(pathname: string, { href, exact }: Target): boolean {
   if (pathname === href) return true;
-  if (exact || href === '/') return false;
+  if (exact || href === "/") return false;
   return pathname.startsWith(`${href}/`);
 }
 
@@ -47,17 +47,23 @@ export function matchesPath(pathname: string, { href, exact }: Target): boolean 
 export function currentHref(pathname: string, items: readonly Target[]): string | null {
   let best: string | null = null;
   for (const item of items) {
-    if (matchesPath(pathname, item) && (best === null || item.href.length > best.length)) best = item.href;
+    if (matchesPath(pathname, item) && (best === null || item.href.length > best.length))
+      best = item.href;
   }
   return best;
 }
 
 /** Rótulo da seção atual, para a topbar quando a página não registrou `<PageBar>`. */
-export function sectionLabel(pathname: string, items: readonly Pick<NavItem, 'href' | 'label' | 'exact'>[]): string | null {
+export function sectionLabel(
+  pathname: string,
+  items: readonly Pick<NavItem, "href" | "label" | "exact">[],
+): string | null {
   const href = currentHref(pathname, items);
   return items.find((i) => i.href === href)?.label ?? null;
 }
 
-export function flatItems<T extends { items: readonly unknown[] }>(groups: readonly T[]): T['items'][number][] {
+export function flatItems<T extends { items: readonly unknown[] }>(
+  groups: readonly T[],
+): T["items"][number][] {
   return groups.flatMap((g) => g.items);
 }

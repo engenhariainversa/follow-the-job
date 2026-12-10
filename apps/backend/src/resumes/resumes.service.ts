@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import type { ResumeInput, ResumeModel } from "./resumes.types";
 
@@ -29,9 +25,7 @@ export class ResumesService {
     if (!title) throw new BadRequestException("Informe o nome do currículo");
     const url = clean(input.url);
     if (url && !/^https?:\/\//i.test(url))
-      throw new BadRequestException(
-        "O link precisa começar com http:// ou https://",
-      );
+      throw new BadRequestException("O link precisa começar com http:// ou https://");
     return {
       title,
       version: clean(input.version),

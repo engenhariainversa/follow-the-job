@@ -39,11 +39,7 @@ type SP = {
   followup?: string;
 };
 
-export default async function ApplicationsPage({
-  searchParams,
-}: {
-  searchParams: Promise<SP>;
-}) {
+export default async function ApplicationsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const filter = {
     ...(sp.q ? { search: sp.q } : {}),
@@ -52,10 +48,9 @@ export default async function ApplicationsPage({
     ...(sp.channel ? { channel: sp.channel } : {}),
     ...(sp.followup === "1" ? { needsFollowUp: true } : {}),
   };
-  const { applications } = await authedGql<{ applications: Application[] }>(
-    Q_APPLICATIONS,
-    { filter },
-  );
+  const { applications } = await authedGql<{ applications: Application[] }>(Q_APPLICATIONS, {
+    filter,
+  });
 
   return (
     <>
@@ -122,12 +117,8 @@ export default async function ApplicationsPage({
 
         {applications.length === 0 ? (
           <Panel className="text-center text-sm text-muted-foreground">
-            Nenhuma candidatura{" "}
-            {Object.keys(filter).length ? "com esses filtros" : "ainda"}.{" "}
-            <Link
-              className="text-primary-ink hover:underline"
-              href="/candidaturas/nova"
-            >
+            Nenhuma candidatura {Object.keys(filter).length ? "com esses filtros" : "ainda"}.{" "}
+            <Link className="text-primary-ink hover:underline" href="/candidaturas/nova">
               Registrar uma
             </Link>
           </Panel>
@@ -148,14 +139,9 @@ export default async function ApplicationsPage({
               <TableBody>
                 {applications.map((a) => (
                   <TableRow key={a.id}>
-                    <TableCell className="px-4 tabular-nums">
-                      {fmtDate(a.appliedAt)}
-                    </TableCell>
+                    <TableCell className="px-4 tabular-nums">{fmtDate(a.appliedAt)}</TableCell>
                     <TableCell className="px-4 whitespace-normal">
-                      <Link
-                        href={`/candidaturas/${a.id}`}
-                        className="font-medium hover:underline"
-                      >
+                      <Link href={`/candidaturas/${a.id}`} className="font-medium hover:underline">
                         {a.company}
                       </Link>
                       <div className="text-muted-foreground">{a.role}</div>
@@ -171,9 +157,7 @@ export default async function ApplicationsPage({
                     <TableCell className="px-4">
                       {a.origin === "ACTIVE" ? "Ativo" : "Passivo"}
                     </TableCell>
-                    <TableCell className="px-4">
-                      {CHANNEL_LABELS[a.channel]}
-                    </TableCell>
+                    <TableCell className="px-4">{CHANNEL_LABELS[a.channel]}</TableCell>
                     <TableCell className="px-4 whitespace-normal">
                       {a.resume
                         ? `${a.resume.title}${a.resume.version ? ` ${a.resume.version}` : ""}`

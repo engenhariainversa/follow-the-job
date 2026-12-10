@@ -26,11 +26,7 @@ export async function clearToken() {
 
 export async function clientIp(): Promise<string> {
   const h = await headers();
-  return (
-    h.get("x-real-ip") ??
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown"
-  );
+  return h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 }
 
 /** Chama a API com o token da sessão; sem sessão ou sessão expirada, manda para o login. */
@@ -43,8 +39,7 @@ export async function authedGql<T>(
   try {
     return await gql<T>(query, variables, token);
   } catch (e) {
-    if (e instanceof ApiError && e.code === "UNAUTHENTICATED")
-      redirect("/login?expirada=1");
+    if (e instanceof ApiError && e.code === "UNAUTHENTICATED") redirect("/login?expirada=1");
     throw e;
   }
 }

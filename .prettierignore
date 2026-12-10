@@ -1,0 +1,17 @@
+pnpm-lock.yaml
+node_modules
+.next
+dist
+.turbo
+coverage
+**/prisma/migrations
+**/src/generated
+schema.gql
+*.md
+*.yml
+*.yaml
+packages/brand/src/theme.css
+# next build reescreve o tsconfig dos apps Next no formato dele
+apps/app/tsconfig.json
+apps/cms/tsconfig.json
+apps/landing/tsconfig.json

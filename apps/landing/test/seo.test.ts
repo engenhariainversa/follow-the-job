@@ -16,19 +16,13 @@ describe("SEO da landing", () => {
   });
 
   it("siteUrl segue a env de runtime e tira a barra final", () => {
-    expect(siteUrl({ LANDING_PUBLIC_URL: "http://localhost:4113/" })).toBe(
-      "http://localhost:4113",
-    );
+    expect(siteUrl({ LANDING_PUBLIC_URL: "http://localhost:4113/" })).toBe("http://localhost:4113");
   });
 
   it("JSON-LD num @graph válido (Organization, WebSite, WebPage)", () => {
     const data = homeGraph(FALLBACK);
     expect(validateJsonLdGraph(data)).toEqual([]);
-    expect(data["@graph"].map((n) => n["@type"])).toEqual([
-      "Organization",
-      "WebSite",
-      "WebPage",
-    ]);
+    expect(data["@graph"].map((n) => n["@type"])).toEqual(["Organization", "WebSite", "WebPage"]);
   });
 
   it("robots: disallow repetido em todo grupo e sitemap absoluto", () => {
@@ -51,8 +45,6 @@ describe("SEO da landing", () => {
 
   it("lastmod usa a publicação do conteúdo quando ela é mais recente", () => {
     expect(lastModified("home", "2099-01-02T10:00:00.000Z")).toBe("2099-01-02");
-    expect(lastModified("home", "2000-01-01T00:00:00.000Z")).toBe(
-      PAGES.home.updated,
-    );
+    expect(lastModified("home", "2000-01-01T00:00:00.000Z")).toBe(PAGES.home.updated);
   });
 });

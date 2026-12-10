@@ -12,16 +12,9 @@ export default async function NewApplicationPage() {
   return (
     <>
       <PageBar
-        crumbs={[
-          { label: "Candidaturas", href: "/candidaturas" },
-          { label: "Nova candidatura" },
-        ]}
+        crumbs={[{ label: "Candidaturas", href: "/candidaturas" }, { label: "Nova candidatura" }]}
       />
-      <ApplicationForm
-        resumes={resumes}
-        today={todayIso()}
-        cmsUrl={process.env.CMS_PUBLIC_URL}
-      />
+      <ApplicationForm resumes={resumes} today={todayIso()} cmsUrl={process.env.CMS_PUBLIC_URL} />
     </>
   );
 }
