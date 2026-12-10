@@ -57,5 +57,5 @@ Hostnames no túnel e DNS: `deploy/cloudflare-hostnames.sh` (uma vez).
 ## Documentos
 
 - [docs/plan.md](docs/plan.md): escopo do MVP e backlog.
-- [docs/decisions.md](docs/decisions.md): decisões e o motivo de cada uma.
+- [docs/decisions/](docs/decisions/): decisões e o motivo de cada uma, um arquivo por card.
 - [docs/lessons/](docs/lessons/README.md): erros não óbvios e como foram resolvidos.
