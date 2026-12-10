@@ -2,16 +2,28 @@ name: CI
 
 # Roda em runner hospedado pelo GitHub (nunca no self-hosted: o repositório é público e PRs de fork
 # executariam código no jarvis).
+# Todo PR precisa reportar o check `ci`: nada de filtro `paths`/`branches` no pull_request (job pulado por
+# filtro nunca reporta e trava o merge). Exija só o `ci` na proteção da main.
 on:
   pull_request:
   push:
     branches: [main]
 
+# Por PR, um push novo cancela o run anterior. Na main cada merge mantém o seu.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  TURBO_TELEMETRY_DISABLED: '1'
+
 jobs:
-  check:
+  checks:
+    name: typecheck, tests e builds
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -27,3 +39,147 @@ jobs:
       - run: pnpm test
       - run: pnpm --filter backend build
       - run: pnpm --filter app build && pnpm --filter cms build && pnpm --filter landing build
+
+  # Nome no formato do Prisma, timestamp único e depois da última da main, nenhuma migration da main editada
+  # ou removida. O Prisma aplica por ordem de nome: qualquer um desses casos só quebraria em produção.
+  migrations:
+    name: migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Migrations ordered after main, none edited
+        env:
+          MIGRATIONS_BASE_REF: origin/main
+        run: node scripts/check-migrations.mjs
+
+  # Cada apps/<x>/package.json precisa de um COPY no stage deps, senão o --frozen-lockfile falha no build.
+  dockerfile-manifests:
+    name: manifests no Dockerfile
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every app manifest is copied in the deps stage
+        run: |
+          fail=0
+          for p in apps/*/package.json; do
+            for f in Dockerfile Dockerfile.dev; do
+              grep -q "^COPY $p " "$f" || { echo "::error::$f (stage deps) não copia $p"; fail=1; }
+            done
+          done
+          exit "$fail"
+
+  # CI verde não prova que a imagem de produção sobe: dependência não declarada (pnpm estrito), provider sem
+  # registro no DI, migration quebrada, standalone sem arquivo. Aqui as imagens reais sobem com banco vazio,
+  # pelo mesmo passo de migration do deploy, e esperam o healthcheck de todos os serviços.
+  production-images:
+    name: imagens de produção
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Overlay sem container_name, sem a rede do proxy e com tags de imagem próprias.
+      COMPOSE: docker compose --env-file ${{ github.workspace }}/../ci.env -f docker-compose.yml -f deploy/docker-compose.ci.yml -p tmp-ftj-ci
+      MIGRATE_CMD: pnpm --filter @repo/database db:migrate:deploy && pnpm --filter @repo/database db:seed
+    steps:
+      - uses: actions/checkout@v4
+
+      # Valores descartáveis, gerados por run, só para o compose de produção aceitar subir. Fora do checkout.
+      - name: Write throwaway env
+        run: |
+          pw=$(openssl rand -hex 16); jwt=$(openssl rand -hex 32); admin=$(openssl rand -hex 12)
+          echo "::add-mask::$pw"; echo "::add-mask::$jwt"; echo "::add-mask::$admin"
+          umask 077
+          cat > "$GITHUB_WORKSPACE/../ci.env" <<ENV
+          POSTGRES_USER=ci
+          POSTGRES_PASSWORD=$pw
+          POSTGRES_DB=ci
+          DATABASE_URL=postgresql://ci:$pw@db:5432/ci
+          JWT_SECRET=$jwt
+          ADMIN_EMAIL=ci@follow-the-job.local
+          ADMIN_PASSWORD=$admin
+          ADMIN_NAME=CI
+          APP_PUBLIC_URL=http://localhost:4111
+          CMS_PUBLIC_URL=http://localhost:4112
+          LANDING_PUBLIC_URL=http://localhost:4113
+          CORS_ORIGINS=
+          CI_IMAGE_PREFIX=tmp-ftj-ci
+          ENV
+
+      - name: Build every production image
+        run: |
+          GIT_SHA=$(git rev-parse --short HEAD) BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ) $COMPOSE build
+
+      # O mesmo passo do deploy: migrations + seed num container avulso, banco vazio, desde a primeira.
+      # Duas vezes: a segunda prova que o seed é idempotente (o deploy roda os dois a cada push).
+      - name: Migrate and seed an empty database (twice)
+        run: |
+          $COMPOSE up -d --wait db
+          $COMPOSE run --rm --no-deps backend sh -c "$MIGRATE_CMD"
+          $COMPOSE run --rm --no-deps backend sh -c "$MIGRATE_CMD"
+
+      # --wait espera o healthcheck de cada serviço (o do backend é /health): boot quebrado falha aqui.
+      - name: Start every service and wait for healthy
+        run: $COMPOSE up -d --wait --wait-timeout 300
+
+      - name: Health from inside the containers
+        run: |
+          probe='fetch(process.argv[1]).then(r=>{console.log(process.argv[1],r.status);process.exit(r.ok?0:1)}).catch(e=>{console.log(process.argv[1],e.message);process.exit(1)})'
+          $COMPOSE exec -T backend node -e "$probe" http://127.0.0.1:4110/health
+          $COMPOSE exec -T app node -e "$probe" http://127.0.0.1:4111/login
+          $COMPOSE exec -T cms node -e "$probe" http://127.0.0.1:4112/login
+          $COMPOSE exec -T landing node -e "$probe" http://127.0.0.1:4113/
+          # Asset do standalone: .next/static copiado à mão no Dockerfile.
+          $COMPOSE exec -T landing node -e '
+            fetch("http://127.0.0.1:4113/").then(r=>r.text()).then(async h=>{
+              const m=h.match(/\/_next\/static\/[^"]+\.js/); if(!m){console.log("no static asset in HTML");process.exit(1)}
+              const r=await fetch("http://127.0.0.1:4113"+m[0]); console.log(m[0],r.status); process.exit(r.ok?0:1)
+            }).catch(e=>{console.log(e.message);process.exit(1)})'
+
+      # Banco montado só pelas migrations == schema.prisma? Se não, falta migration.
+      - name: Migrations rebuild the schema (drift check)
+        run: $COMPOSE exec -T backend pnpm --filter @repo/database db:migrate:check
+
+      - name: Images run as non-root
+        run: |
+          for s in backend app cms landing; do
+            u=$($COMPOSE exec -T "$s" id -u)
+            echo "$s uid=$u"
+            [ "$u" != 0 ] || { echo "::error::$s roda como root"; exit 1; }
+          done
+
+      - name: Logs
+        if: failure()
+        run: $COMPOSE logs --tail=200
+
+      - name: Tear down
+        if: always()
+        run: $COMPOSE down -v || true
+
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+
+  # O check obrigatório: falha se qualquer job falhou, foi cancelado ou pulado.
+  ci:
+    if: always()
+    needs: [checks, migrations, dockerfile-manifests, production-images, actionlint]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All jobs passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do [ "$r" = success ] || exit 1; done

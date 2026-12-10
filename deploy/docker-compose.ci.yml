@@ -1,0 +1,27 @@
+# Overlay da CI (job production-images) e de testes locais da stack de produção:
+#   docker compose --env-file <env descartável> -f docker-compose.yml -f deploy/docker-compose.ci.yml -p tmp-ftj-<id> ...
+# Tira o que prende a stack ao servidor: container_name fixo (follow-the-job-*), a rede externa do proxy e as
+# tags de imagem de produção. Assim o teste nunca colide com nem sobrescreve a produção da mesma máquina
+# (docs/lessons/2026-12-10-teste-local-com-nomes-de-producao.md).
+x-ci-service: &ci-service
+  container_name: !reset null
+  networks: !reset [default]
+
+services:
+  db:
+    container_name: !reset null
+  backend:
+    <<: *ci-service
+    image: ${CI_IMAGE_PREFIX:-tmp-ftj-ci}-backend
+  app:
+    <<: *ci-service
+    image: ${CI_IMAGE_PREFIX:-tmp-ftj-ci}-app
+  cms:
+    <<: *ci-service
+    image: ${CI_IMAGE_PREFIX:-tmp-ftj-ci}-cms
+  landing:
+    <<: *ci-service
+    image: ${CI_IMAGE_PREFIX:-tmp-ftj-ci}-landing
+
+networks:
+  proxy: !reset null

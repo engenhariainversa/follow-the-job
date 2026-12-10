@@ -1,0 +1,13 @@
+# Label do runner self-hosted de deploy (sem esta lista o actionlint acusa o runs-on do deploy.yml).
+self-hosted-runner:
+  labels:
+    - jarvis-follow-the-job
+
+paths:
+  .github/workflows/**/*.{yml,yaml}:
+    ignore:
+      # $COMPOSE/$SERVICES são listas de palavras de propósito (sem aspas para virar argumentos).
+      - 'SC2086'
+      # Variáveis em aspas simples expandem dentro do container (sh -c '... $POSTGRES_USER ...').
+      - 'SC2016'
+      - 'SC2012'

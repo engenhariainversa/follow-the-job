@@ -13,7 +13,11 @@ x-dev-env: &dev-env
 services:
   db:
     image: postgres:16-alpine
-    ports: ["5439:5432"]
+    # UTC como em produção e na CI.
+    command: ["postgres", "-c", "timezone=UTC"]
+    # Porta por worktree: duas cópias do repo no mesmo host não dividem o banco. Troque no .env local
+    # (POSTGRES_DEV_PORT=5440), não aqui.
+    ports: ["${POSTGRES_DEV_PORT:-5439}:5432"]
     environment:
       POSTGRES_USER: ftj
       POSTGRES_PASSWORD: ftj_dev
@@ -27,6 +31,7 @@ services:
 
   backend:
     build: { context: ., dockerfile: Dockerfile.dev }
+    # Em dev as migrations e o seed rodam no boot (conveniência); em produção são um passo do deploy.
     command: sh -c "pnpm --filter @repo/database build && pnpm --filter @repo/types build && pnpm --filter @repo/database db:migrate:deploy && pnpm --filter @repo/database db:seed && pnpm --filter backend dev"
     ports: ["4110:4110"]
     environment:
