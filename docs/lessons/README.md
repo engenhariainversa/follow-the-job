@@ -1,20 +1,27 @@
 # Lições
 
-Uma lição por arquivo, `YYYY-MM-DD-slug.md`, registrada ao resolver um erro que não era óbvio. Antes de
-depurar um erro, procure aqui (`grep -ril "<trecho do erro>" docs/lessons`) e em `search_memory` do termhub.
+Erros que não eram óbvios, já resolvidos, para o próximo agente (ou pessoa) achar antes de depurar.
 
-Formato:
+- **Antes de depurar um erro**, procure aqui: `grep -ril "<trecho da mensagem>" docs/lessons`, e no
+  `search_memory` do termhub.
+- **Ao resolver um erro que não era óbvio**, registre uma lição no mesmo PR da correção.
+
+Um arquivo por lição, `AAAA-MM-DD-<slug>.md` (slug curto, minúsculas e hífens). Arquivo próprio, nunca uma lista
+única: PRs em paralelo não disputam o mesmo arquivo.
+
+## Formato
 
 ```markdown
-# <título curto>
+# <título curto: o que acontece>
 
-**Sintoma:** a assinatura literal do erro (mensagem, código, comportamento).
-
-**Causa:** o que estava acontecendo de fato.
-
-**Correção:** o que resolveu, com o comando/arquivo.
-
-**Evidência:** observado | corrigido | confirmado · card FTJ-nn · PR #nn
+- **Sintoma:** a assinatura literal do erro (mensagem, código, comando, tela), para dar match na busca.
+- **Causa:** o que estava errado de fato, verificado.
+- **Correção:** o que resolveu, com arquivo ou comando.
+- **Como evitar:** a regra ou checagem que pega da próxima vez (teste, script de CI, linha no CLAUDE.md).
+- **Evidência:** observado | corrigido | confirmado · card · PR/run.
 ```
 
-Nunca inclua segredos, tokens ou dados pessoais (o repositório é público).
+"Confirmado" só quando a correção foi verificada rodando (teste, build, CI verde). Lição que vira regra geral
+também ganha uma linha no `CLAUDE.md`.
+
+Nunca inclua segredos, tokens, dados pessoais ou de candidaturas reais: o repositório é público.

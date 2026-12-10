@@ -12,3 +12,6 @@ next-env.d.ts
 *.db-journal
 uploads/
 coverage
+
+# Worktrees de agentes (Claude Code)
+.claude/worktrees/

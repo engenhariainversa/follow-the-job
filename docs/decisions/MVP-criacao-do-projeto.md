@@ -1,8 +1,9 @@
-# Decisões
+# Decisões — MVP (criação do projeto)
 
-Uma linha de contexto, a decisão e o porquê. Mais recentes no fim.
+## 2026-12-10 — Criação do projeto
 
-## 2026-12-10 · Criação do projeto
+Arquivo único de antes da adoção do formato por card (FTJ-22); mantido como estava, só renomeado de
+`docs/decisions.md`.
 
 1. **Hostnames**: `follow-the-job` = API; `-app` = painel; `-cms` = CMS; `-landing` = landing. O pedido listou
    quatro subdomínios para três partes; a quarta peça que precisa de endereço público é a API, que é a porta das
