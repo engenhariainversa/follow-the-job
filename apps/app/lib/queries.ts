@@ -77,3 +77,23 @@ export const M_UPDATE = `mutation($id: ID!, $input: ApplicationInput!) { updateA
 export const M_DELETE = `mutation($id: ID!) { deleteApplication(id: $id) }`;
 export const M_ADD_FOLLOW_UP = `mutation($applicationId: ID!, $input: FollowUpInput!) { addFollowUp(applicationId: $applicationId, input: $input) { id } }`;
 export const M_DELETE_FOLLOW_UP = `mutation($id: ID!) { deleteFollowUp(id: $id) { id } }`;
+
+export const M_REQUEST_LOGIN_CODE = `mutation($email: String!) { requestLoginCode(email: $email) }`;
+export const M_LOGIN_WITH_CODE = `mutation($email: String!, $code: String!) { loginWithCode(email: $email, code: $code) { token } }`;
+export const M_LOGOUT = `mutation { logout }`;
+export const M_REQUEST_EMAIL_CHANGE = `mutation($email: String!) { requestEmailChange(email: $email) }`;
+export const M_CONFIRM_EMAIL_CHANGE = `mutation($code: String!) { confirmEmailChange(code: $code) { id email } }`;
+export const M_REVOKE_OTHER_SESSIONS = `mutation { revokeOtherSessions }`;
+export const M_REVOKE_SESSION = `mutation($id: ID!) { revokeSession(id: $id) }`;
+export const Q_ACCOUNT = `{ me { id email name } sessions { id client userAgent ip method createdAt lastSeenAt current } }`;
+
+export interface SessionInfo {
+  id: string;
+  client: string | null;
+  userAgent: string | null;
+  ip: string | null;
+  method: string;
+  createdAt: string;
+  lastSeenAt: string;
+  current: boolean;
+}

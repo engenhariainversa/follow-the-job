@@ -10,14 +10,60 @@ datasource db {
 
 /// Quem usa o painel. No MVP só existe o dono (criado pelo seed a partir de ADMIN_EMAIL/ADMIN_PASSWORD).
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String?
-  passwordHash String   @map("password_hash")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  id                String      @id @default(cuid())
+  email             String      @unique
+  name              String?
+  passwordHash      String      @map("password_hash")
+  /// Tokens antigos (sem sessão, emitidos antes do FTJ-18) só valem se emitidos depois desta data.
+  sessionsRevokedAt DateTime?   @map("sessions_revoked_at")
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+  sessions          Session[]
+  emailCodes        EmailCode[]
 
   @@map("users")
+}
+
+/// Uma sessão por login. O JWT leva o id (sid); revogar a sessão invalida o token na hora.
+model Session {
+  id         String    @id @default(cuid())
+  userId     String    @map("user_id")
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// "app" ou "cms": de onde veio o login.
+  client     String?
+  userAgent  String?   @map("user_agent")
+  ip         String?
+  method     String
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastSeenAt DateTime  @default(now()) @map("last_seen_at")
+  revokedAt  DateTime? @map("revoked_at")
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+enum EmailCodePurpose {
+  LOGIN
+  CHANGE_EMAIL
+}
+
+/// Código de uso único enviado por e-mail. Só o HMAC do código fica no banco.
+model EmailCode {
+  id         String           @id @default(cuid())
+  userId     String           @map("user_id")
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose    EmailCodePurpose
+  /// Para onde o código foi enviado (no CHANGE_EMAIL, o e-mail novo).
+  email      String
+  codeHash   String           @map("code_hash")
+  attempts   Int              @default(0)
+  expiresAt  DateTime         @map("expires_at")
+  consumedAt DateTime?        @map("consumed_at")
+  createdAt  DateTime         @default(now()) @map("created_at")
+
+  @@index([email, createdAt])
+  @@index([userId, purpose])
+  @@map("email_codes")
 }
 
 /// Versões de currículo que podem ser enviadas numa candidatura (gerenciadas no CMS).

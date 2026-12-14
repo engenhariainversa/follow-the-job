@@ -3,8 +3,9 @@ import bcrypt from "bcryptjs";
 
 /**
  * Idempotente: roda a cada boot do backend.
- * - Cria o usuário dono a partir de ADMIN_EMAIL/ADMIN_PASSWORD se ainda não existir (nunca troca a senha
- *   de um usuário existente: mudar a senha é ação explícita).
+ * - Cria o usuário dono a partir de ADMIN_EMAIL/ADMIN_PASSWORD se o banco não tem usuário nenhum (nunca troca
+ *   a senha de um usuário existente: mudar a senha é ação explícita).
+ * - Com ADMIN_NEW_EMAIL, troca o e-mail do usuário ADMIN_EMAIL para ele (uma vez; depois é no-op).
  * - Cria o conteúdo inicial da landing se ainda não existir (o CMS edita depois).
  */
 const prisma = new PrismaClient();
@@ -41,9 +42,26 @@ const defaultLanding = {
 async function main() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
+  const newEmail = process.env.ADMIN_NEW_EMAIL?.trim().toLowerCase();
+  if (email && newEmail && newEmail !== email) {
+    // Troca o e-mail do dono pelo .env do servidor (o e-mail real não entra no repositório público).
+    // Só age enquanto existir o usuário ADMIN_EMAIL e o e-mail novo estiver livre: depois é no-op.
+    const owner = await prisma.user.findUnique({ where: { email } });
+    const taken = await prisma.user.findUnique({ where: { email: newEmail } });
+    if (owner && !taken) {
+      await prisma.user.update({
+        where: { id: owner.id },
+        data: { email: newEmail },
+      });
+      console.log(
+        "seed: e-mail do dono trocado (ADMIN_EMAIL -> ADMIN_NEW_EMAIL)",
+      );
+    }
+  }
   if (email && password) {
-    const existing = await prisma.user.findUnique({ where: { email } });
-    if (!existing) {
+    // Só cria o dono num banco sem usuários: depois disso o e-mail é trocado pelo painel (/conta) e o
+    // ADMIN_EMAIL do .env deixa de ser a fonte da verdade (não pode recriar um segundo usuário).
+    if ((await prisma.user.count()) === 0) {
       await prisma.user.create({
         data: {
           email,
@@ -51,7 +69,7 @@ async function main() {
           passwordHash: await bcrypt.hash(password, 12),
         },
       });
-      console.log(`seed: usuário ${email} criado`);
+      console.log("seed: usuário dono criado");
     }
   } else {
     console.log(

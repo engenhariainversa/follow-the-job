@@ -3,13 +3,8 @@ import { JwtModule } from "@nestjs/jwt";
 import { AuthService } from "./auth.service";
 import { AuthResolver } from "./auth.resolver";
 import { GqlAuthGuard } from "./gql-auth.guard";
-
-function jwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (!secret && process.env.NODE_ENV === "production")
-    throw new Error("JWT_SECRET é obrigatório em produção");
-  return secret ?? "dev-secret-change-in-production";
-}
+import { MailerService } from "./mailer.service";
+import { jwtSecret } from "./secret";
 
 @Global()
 @Module({
@@ -19,7 +14,7 @@ function jwtSecret(): string {
       signOptions: { expiresIn: "30d" },
     }),
   ],
-  providers: [AuthService, AuthResolver, GqlAuthGuard],
+  providers: [AuthService, AuthResolver, GqlAuthGuard, MailerService],
   exports: [AuthService, GqlAuthGuard],
 })
 export class AuthModule {}

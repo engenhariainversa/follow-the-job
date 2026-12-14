@@ -57,8 +57,10 @@ jobs:
             chmod 600 "$ENV_FILE"
             echo ".env generated at $ENV_FILE"
           fi
+          # SMTP_* e EMAIL_FROM não são gerados aqui: são as credenciais de e-mail (as do termhub), postas à mão
+          # no .env do servidor. Sem elas o deploy para aqui em vez de subir um backend que não envia código.
           for name in POSTGRES_USER POSTGRES_PASSWORD POSTGRES_DB DATABASE_URL JWT_SECRET ADMIN_EMAIL ADMIN_PASSWORD \
-                      APP_PUBLIC_URL CMS_PUBLIC_URL LANDING_PUBLIC_URL; do
+                      APP_PUBLIC_URL CMS_PUBLIC_URL LANDING_PUBLIC_URL SMTP_HOST EMAIL_FROM; do
             grep -q "^$name=" "$ENV_FILE" || { echo "$name missing in $ENV_FILE"; exit 1; }
           done
 
