@@ -4,11 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError, gql } from "@repo/api-client";
 import type { LandingContent } from "@repo/types";
-import { authedGql, clearToken, clientIp, setToken } from "@/lib/session";
+import { authedGql, clearToken, getToken } from "@/lib/session";
 import {
   M_CREATE_RESUME,
   M_DELETE_RESUME,
-  M_LOGIN,
+  M_LOGOUT,
   M_PUBLISH,
   M_SAVE_DRAFT,
   M_UPDATE_RESUME,
@@ -24,30 +24,10 @@ const str = (fd: FormData, k: string) => {
   return typeof v === "string" ? v.trim() : "";
 };
 
-export async function login(_: FormState, fd: FormData): Promise<FormState> {
-  const email = str(fd, "email");
-  const password =
-    typeof fd.get("password") === "string"
-      ? (fd.get("password") as string)
-      : "";
-  if (!email || !password) return { error: "Informe e-mail e senha." };
-  try {
-    const data = await gql<{ login: { token: string } }>(
-      M_LOGIN,
-      { email, password },
-      undefined,
-      { "x-client-ip": await clientIp() },
-    );
-    await setToken(data.login.token);
-  } catch (e) {
-    return {
-      error: e instanceof ApiError ? e.message : "Não foi possível entrar.",
-    };
-  }
-  redirect("/");
-}
-
+/** Encerra a sessão na API (o token deixa de valer) e apaga o cookie. */
 export async function logout() {
+  const token = await getToken();
+  if (token) await gql(M_LOGOUT, {}, token).catch(() => undefined);
   await clearToken();
   redirect("/login");
 }

@@ -43,6 +43,12 @@ export default async function PanelLayout({
             <Link href="/candidaturas/nova" className="btn">
               + Nova candidatura
             </Link>
+            <Link
+              href="/conta"
+              className="text-sm text-slate-500 hover:text-slate-900"
+            >
+              Conta
+            </Link>
             <form action={logout}>
               <button className="text-sm text-slate-500 hover:text-slate-900">
                 Sair

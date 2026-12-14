@@ -33,6 +33,16 @@ export async function clientIp(): Promise<string> {
   );
 }
 
+/** IP, navegador e app de origem do visitante, para a API registrar na sessão e aplicar limites por IP. */
+export async function clientHeaders(): Promise<Record<string, string>> {
+  const h = await headers();
+  return {
+    "x-client-ip": await clientIp(),
+    "x-client-ua": (h.get("user-agent") ?? "").slice(0, 300),
+    "x-client-app": "app",
+  };
+}
+
 /** Chama a API com o token da sessão; sem sessão ou sessão expirada, manda para o login. */
 export async function authedGql<T>(
   query: string,
